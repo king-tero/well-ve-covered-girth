@@ -1,0 +1,31 @@
+name: Verify Lean proofs and benchmark examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean 4 formalization and AxiomAudit (zero warnings)
+        run: |
+          lake exe cache get
+          lake build --wfail
+
+      - name: Run standalone benchmark and hygiene verifier (python3 -O)
+        run: |
+          python3 -O verify_examples.py

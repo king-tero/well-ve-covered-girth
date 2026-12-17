@@ -1,0 +1,17 @@
+name = "well_ve_covered_girth"
+version = "1.0.0"
+keywords = ["math", "combinatorics", "graph-theory", "lean4"]
+defaultTargets = ["WellVECovered"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "WellVECovered"
