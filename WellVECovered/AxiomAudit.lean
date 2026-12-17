@@ -30,6 +30,10 @@ three standard logical axioms `propext`, `Classical.choice`, and `Quot.sound` (w
 #guard_msgs in
 #print axioms WellVECovered.exists_deg_two_center
 
+/-- info: 'WellVECovered.nine_cycle_two_deg_two_iso_cycleGraph9' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WellVECovered.nine_cycle_two_deg_two_iso_cycleGraph9
+
 /-- info: 'WellVECovered.wellVECovered_girth_ge_eight_iso_cycleGraph9' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms WellVECovered.wellVECovered_girth_ge_eight_iso_cycleGraph9
@@ -97,3 +101,11 @@ info: 'WellVECovered.wellVECovered_girth_ge_eight_iff_iso_cycleGraph9' depends o
 /-- info: 'WellVECovered.no_regular_girth_7_efficient_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms WellVECovered.no_regular_girth_7_efficient_dom
+
+/-- info: 'WellVECovered.no_connected_girth_7_efficient_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WellVECovered.no_connected_girth_7_efficient_dom
+
+/-- info: 'WellVECovered.no_girth_7_efficient_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WellVECovered.no_girth_7_efficient_dom

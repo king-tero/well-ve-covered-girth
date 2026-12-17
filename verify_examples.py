@@ -2,8 +2,8 @@
 """
 Independent stdlib-only verification of canonical benchmark graphs and Lean proof hygiene
 for the manuscript:
-  "Resolution of the Girth-Eight Conjecture and Structural Obstructions at Girth Seven
-   for Well-ve-Covered Graphs"
+  "Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets
+   at Girth Seven for Well-ve-Covered Graphs"
 (companion to Büyükçolak & Kuenzel, arXiv:2612.08962v1).
 
 Zero third-party dependencies. Zero `assert` statements (safe under `python3 -O`).

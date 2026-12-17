@@ -2030,7 +2030,7 @@ theorem wellVECovered_girth_ge_eight_iso_cycleGraph9 [DecidableRel G.Adj]
     omega
   omega
 
-/-! ### Corollaries settling Conjecture 1 and unifying Theorems 3.2, 3.9, 4.4 of arXiv:2612.08962 -/
+/-! ### Corollaries settling Conjecture 5.5 and unifying Theorems 3.2, 3.9, 4.4 of arXiv:2612.08962 -/
 
 /-- `SimpleGraph.cycleGraph 9` has extended girth `9` (in particular, `egirth ≠ 8` and `egirth < 10`). -/
 lemma cycleGraph9_egirth : (SimpleGraph.cycleGraph 9).egirth = 9 := by

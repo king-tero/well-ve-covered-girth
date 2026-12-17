@@ -29,7 +29,7 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\title{\textbf{Resolution of the Girth-Eight Conjecture and Structural Obstructions at Girth Seven for Well-ve-Covered Graphs}}
+\title{\textbf{Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets at Girth Seven for Well-ve-Covered Graphs}}
 
 \author{Bernardo Quintero\\
 \small Independent Research\\
@@ -41,11 +41,11 @@
 \maketitle
 
 \begin{abstract}
-A finite simple graph $G$ is \emph{well-ve-covered} if every minimal independent vertex-edge dominating set has the same cardinality, and \emph{well-ve-dominated} (or \emph{well-isolated}) if every minimal vertex-edge dominating set has the same cardinality. In recent work, B\"uy\"uk\c{c}olak and Kuenzel (\texttt{arXiv:2612.08962v1}) proved that every connected well-ve-covered graph with $\delta(G)\ge 2$ has girth $g(G)\le 9$, with $C_9$ as the unique extremal graph at girth~$9$, and conjectured that neither $g(G)=8$ under $\delta(G)\ge 2$ (Conjecture~5.5) nor $g(G)=7$ under $\delta(G)\ge 3$ (Conjecture~5.6) can occur.
+A finite simple graph $G$ is \emph{well-ve-covered} if every minimal independent vertex-edge dominating set has the same cardinality, and \emph{well-ve-dominated} (or \emph{well-isolated}) if every minimal vertex-edge dominating set has the same cardinality. In recent work, B\"uy\"uk\c{c}olak and Kuenzel (\texttt{arXiv:2612.08962v1}) proved that every connected well-ve-covered graph with $\delta(G)\ge 2$ has girth $g(G)\le 9$, with $C_9$ as the unique extremal graph at girth~$9$, that every well-ve-covered graph with $\delta(G)\ge 1$ and $g(G)\ge 8$ admits an efficient dominating set, and conjectured that neither $g(G)=8$ under $\delta(G)\ge 2$ (Conjecture~5.5) nor $g(G)=7$ under $\delta(G)\ge 3$ (Conjecture~5.6) can occur.
 
 We completely resolve Conjecture~5.5 by proving directly from the girth-$\ge 8$ efficient-domination and degree-$2$-center foundations that a finite connected graph $G$ with $\delta(G)\ge 2$ is well-ve-covered with $g(G)\ge 8$ if and only if $G\cong C_9$. In particular, no connected well-ve-covered graph with $\delta(G)\ge 2$ has girth~$8$, the girth bound for connected \emph{proper} well-ve-covered graphs (well-ve-covered but not well-ve-dominated) with $\delta(G)\ge 2$ improves from~$8$ to~$7$, and the girth bounds $g(G)\le 9$ (for $\delta(G)\ge 2$) and $g(G)\le 7$ (for $\delta(G)\ge 3$) of B\"uy\"uk\c{c}olak and Kuenzel are recovered within a single framework.
 
-Toward Conjecture~5.6, we establish four structural obstructions for every finite nonempty well-ve-covered graph $G$ with $\delta(G)\ge 3$ and $g(G)\ge 7$ admitting an efficient dominating set~$D$: (a)~$D$ contains a vertex of degree~$3$, ruling out $\delta(G)\ge 4$; (b)~if $G$ is connected, then between every two distinct blocks there is a unique edge, so the block quotient graph $G/D$ is complete ($K_{|D|}$); (c)~every vertex outside~$D$ has neighbors in at least two distinct degree-$3$ blocks, and if $G$ is connected then $|D|^2(|D|-1)\le |V(G)\setminus D|^2$; and (d)~$\Delta(G)\le 4$ is impossible. Combining~(a) and~(d) rules out every $r$-regular well-ve-covered graph of degree $r\ge 3$ and girth at least~$7$ admitting an efficient dominating set.
+Toward Conjecture~5.6, we completely eliminate the efficiently dominable regime—with no upper bound on $\Delta(G)$, no regularity assumption, and no connectivity hypothesis—by proving that \emph{no finite nonempty well-ve-covered graph $G$ with $\delta(G)\ge 3$ and $g(G)\ge 7$ admits an efficient dominating set}. This stands in stark contrast to the girth-$\ge 8$ efficient-domination theorem of B\"uy\"uk\c{c}olak and Kuenzel and reduces Conjecture~5.6 entirely to graphs without efficient dominating sets. The proof reduces to a connected component, derives intermediate block-quotient completeness ($G/D\cong K_N$), degree-$3$-block density, exact Moore radius-$2$ sum bounds, and impossibility of $\Delta(G)\le 4$, and then eliminates all remaining cases by splitting on the number $t=|D\setminus D_3|$ of higher-degree centers: $t=0$ bounds $N\in\{7,8,9,10\}$ and reduces the critical $N=9$ case to the nonexistence of a $4$-regular triangle-free graph on $9$ vertices, $t=1$ contradicts $|D_3|\ge 11$ via the Moore bound, and $t\ge 2$ is ruled out for all orders via AM--GM, fraction-free $1/r$ cancellation, and an exact polynomial identity.
 
 All theorems—including first-principles proofs of the girth-$\ge 8$ efficient-domination and degree-$2$-center lemmas—have been formally verified in Lean~4.34.1 + Mathlib with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 \end{abstract}
@@ -83,28 +83,23 @@ Let $G$ be a finite connected well-ve-covered graph.
 \end{enumerate}
 \end{corollary}
 
-Our second main theorem investigates Conjecture~5.6 under the hypothesis that $G$ admits an efficient dominating set~$D$ (a $1$-perfect independent dominating set~\cite{BBS88}). At girth $\ge 8$, efficient domination is guaranteed for well-ve-covered graphs without isolated vertices (\cite[Corollary~3.6]{BK26}); at girth~$7$, whether well-ve-coveredness forces an efficient dominating set remains open. Note also that by Theorem~\ref{thm:girth8}, for connected graphs the hypotheses $\delta(G)\ge 3$ and $g(G)\ge 7$ have content only at girth $g(G)=7$. Whenever an efficient dominating set exists, we obtain four global obstructions:
+Our second main theorem completely eliminates the efficiently dominable regime of Conjecture~5.6. Recall that an \emph{efficient dominating set}~\cite{BBS88} is an independent dominating set $D\subseteq V(G)$ whose closed neighborhoods partition $V(G)$. At girth $\ge 8$, every well-ve-covered graph without isolated vertices admits an efficient dominating set (\cite[Corollary~3.6]{BK26}). At girth $\ge 7$ under $\delta(G)\ge 3$, the exact opposite holds unconditionally:
 
-\begin{theorem}[Structural Obstructions at Girth $\ge 7$ under Efficient Domination]\label{thm:girth7}
-Let $G$ be a finite nonempty well-ve-covered graph with $\delta(G)\ge 3$ and $g(G)\ge 7$ admitting an efficient dominating set $D$, and let $D_3=\{h\in D : \deg_G(h)=3\}$. Then:
-\begin{enumerate}[label=(\alph*),leftmargin=2em]
-  \item \textbf{Existence of a degree-$3$ center:} $D_3\neq\varnothing$. In particular, $\delta(G)\ge 4$ is impossible.
-  \item \textbf{Quotient completeness:} If $G$ is connected, then between every two distinct blocks $C_d=N_G(d)$ and $C_q=N_G(q)$ ($d,q\in D$) there is a unique edge of $G$; equivalently, the block quotient graph $G/D$ is complete ($K_{|D|}$).
-  \item \textbf{$D_3$-density and Moore--Cauchy--Schwarz bound:} Every vertex $a\in V(G)\setminus D$ has neighbors in at least two distinct degree-$3$ blocks $C_{h_1}, C_{h_2}$ ($h_1,h_2\in D_3$). Moreover, if $G$ is connected, then letting $N=|D|$ and $M=|V(G)\setminus D|$,
-  \[
-    N^2(N-1) \le M^2.
-  \]
-  \item \textbf{Impossibility of $\Delta(G)\le 4$:} It is impossible that $\Delta(G)\le 4$.
-\end{enumerate}
+\begin{theorem}[Nonexistence of Efficient Dominating Sets at Girth $\ge 7$]\label{thm:girth7}
+No finite nonempty well-ve-covered graph $G$ with $\delta(G)\ge 3$ and $g(G)\ge 7$ admits an efficient dominating set.
 \end{theorem}
 
-Combining parts~(a) and~(d) eliminates all regular graphs of degree $r\ge 3$ (without requiring connectivity):
+In particular, Theorem~\ref{thm:girth7} requires no upper bound on $\Delta(G)$, no regularity hypothesis, and no connectivity assumption. Combining Theorem~\ref{thm:girth7} with~\cite[Corollary~3.6]{BK26} yields a stark structural contrast and isolates the exact remaining barrier to Conjecture~5.6:
 
-\begin{corollary}[No Regular Graphs under Efficient Domination]\label{cor:regular}
-For every integer $r\ge 3$, no finite nonempty $r$-regular well-ve-covered graph of girth at least~$7$ admits an efficient dominating set.
+\begin{corollary}[Efficient-Domination Contrast and Reduction of Conjecture~5.6]\label{cor:dichotomy}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item Every finite well-ve-covered graph with $\delta(G)\ge 1$ and $g(G)\ge 8$ admits an efficient dominating set (\cite[Corollary~3.6]{BK26}), whereas no finite nonempty well-ve-covered graph with $\delta(G)\ge 3$ and $g(G)\ge 7$ admits one.
+  \item Conjecture~5.6 of~\cite{BK26} holds if and only if no finite connected well-ve-covered graph with $\delta(G)\ge 3$ and $g(G)=7$ exists without an efficient dominating set.
+\end{enumerate}
 \end{corollary}
 
-Table~\ref{tab:comparison} summarizes the improvements over~\cite{BK26} and isolates what remains open for Conjecture~5.6: irregular well-ve-covered graphs of girth~$7$ with $\delta(G)=3$ and $\Delta(G)\ge 5$ (if an efficient dominating set exists), or girth-$7$ well-ve-covered graphs with $\delta(G)\ge 3$ admitting no efficient dominating set. Whether any connected proper well-ve-covered graph with $\delta(G)\ge 2$ attains girth~$7$ also remains open.
+Table~\ref{tab:comparison} summarizes the improvements over~\cite{BK26}. Whether any connected well-ve-covered graph with $\delta(G)\ge 3$ and $g(G)=7$ exists without an efficient dominating set, and whether any connected proper well-ve-covered graph with $\delta(G)\ge 2$ attains girth~$7$, remain open.
 
 \begin{table}[htbp]
 \centering
@@ -118,7 +113,7 @@ Class ($\delta(G)$) & B\"uy\"uk\c{c}olak--Kuenzel~\cite{BK26} & This work & Stat
 \midrule
 Well-ve-covered ($\delta\ge 2$) & $g\le 9$ (Thm.~3.2); $g=9 \iff C_9$ (Thm.~4.4); $g=8$ open & $g\ge 8 \iff G\cong C_9$ (Thm.~\ref{thm:girth8}); $g=8$ impossible (Cor.~\ref{cor:conj1}) & Settled for $g\ge 8$ \\
 Proper well-ve-covered ($\delta\ge 2$) & $g\le 8$ (Cor.~5.3) & $g\le 7$ (Cor.~\ref{cor:conj1}(iii)) & Improved by $1$; $g=7$ open \\
-Well-ve-covered ($\delta\ge 3$) & $g\le 7$ (Thm.~3.9); $g=7$ open & Under eff.\ dom.: $\delta=3$, $\Delta\ge 5$, $G/D\cong K_{|D|}$, no $r$-regular ($r\ge 3$) & Open if $\Delta\ge 5$ or no eff.\ dom.\ set \\
+Well-ve-covered ($\delta\ge 3$) & $g\le 7$ (Thm.~3.9); $g=7$ open & No efficient dominating set for any $g\ge 7$ (Thm.~\ref{thm:girth7}) & Open only without eff.\ dom.\ set \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -304,9 +299,13 @@ Thus $S_{\mathrm{kill}}$ is an independent ve-dominating set of size $|D|-1$, co
 Since $g(C_9)=9$, Theorem~\ref{thm:girth8} immediately rules out $g(G)=8$ and $g(G)\ge 10$ whenever $\delta(G)\ge 2$, and rules out $g(G)\ge 8$ whenever $\delta(G)\ge 3$ (as $C_9$ is $2$-regular). For part~(iii), $C_9$ is well-ve-dominated (\cite[Observation~2.1]{BK26}; \leanid{cycleGraph9\_isWellVEDominated}): any ve-dominating set of size $\le 2$ dominates at most $6$ vertices in at most $2$ arcs, leaving an undominated edge; conversely, for any ve-dominating set $D$ with $|D|\ge 4$, choosing any $4$ distinct vertices $S\subseteq D$ partitions $C_9\setminus S$ into $4$ gaps summing to $5$, so at least one $x\in S$ has adjacent gaps in $S$ summing to $\le 2$, which implies that all four edges incident to $N[x]$ are already ve-dominated by $S\setminus\{x\}\subseteq D\setminus\{x\}$, making $D$ non-minimal. Hence every minimal ve-dominating set of $C_9$ has size~$3$. Thus no connected proper well-ve-covered graph with $\delta(G)\ge 2$ can be isomorphic to $C_9$, so $g(G)\le 7$.
 \end{proof}
 
-\section{Proof of Theorem~\ref{thm:girth7}: Obstructions at Girth \texorpdfstring{$\ge 7$}{>= 7}}\label{sec:girth7}
+\section{Proof of Theorem~\ref{thm:girth7}: Nonexistence of Efficient Dominating Sets at Girth \texorpdfstring{$\ge 7$}{>= 7}}\label{sec:girth7}
 
-Throughout this section, let $G$ be a finite well-ve-covered graph with $\delta(G)\ge 3$, $g(G)\ge 7$, and an efficient dominating set~$D$, and set $D_3=\{h\in D : \deg(h)=3\}$. For $d\in D$ and $s\in C_d$, define the set of neighboring blocks hit by $s$:
+We prove Theorem~\ref{thm:girth7} by contradiction. Throughout Sections~\ref{sec:g7-3ce}–\ref{sec:g7-cases}, assume $G$ is a finite nonempty well-ve-covered graph with $\delta(G)\ge 3$, $g(G)\ge 7$, and an efficient dominating set~$D$, and set
+\[
+  D_3 = \{h\in D : \deg(h)=3\}, \qquad D_4 = D\setminus D_3 = \{h\in D : \deg(h)\ge 4\}, \qquad W = V(G)\setminus D.
+\]
+Let $N=|D|$, $k=|D_3|$, and $M=|W|=\sum_{d\in D}\deg(d)$. For $d\in D$ and $s\in C_d$, define the set of neighboring blocks hit by $s$:
 \[
   E_s \;=\; \{e\in D\setminus\{d\} : \exists x\in C_e,\; sx\in E(G)\},
 \]
@@ -314,9 +313,13 @@ and for any vertex $u\in V(G)$, write
 \[
   B_s(u) \;=\; \{f\in E_s : \exists w\in C_f,\; uw\in E(G)\}.
 \]
-Because $C_d$ is independent and there is at most one edge between $C_d$ and any $C_e$ (Lemma~\ref{lem:blocks}(i)–(ii)), we have $|E_s|=\deg(s)-1\ge 2$, and $E_{s_1}\cap E_{s_2}=\varnothing$ for distinct $s_1,s_2\in C_d$.
+Because $C_d$ is independent and there is at most one edge between $C_d$ and any $C_e$ (Lemma~\ref{lem:blocks}(i)–(ii)), we have $|E_s|=\deg(s)-1\ge 2$, and $E_{s_1}\cap E_{s_2}=\varnothing$ for distinct $s_1,s_2\in C_d$. We also write $E_u^* = E_u\cap D_3$ for the set of degree-$3$ blocks hit by $u\in W$, and for $a\in C_d$, $x\in C_e$ ($ax\in E$), $z\in C_e\setminus\{x\}$, we set
+\[
+  A_a(z) = B_a(z)\setminus\{e\}, \qquad A_a^*(z) = A_a(z)\cap D_3, \qquad B_s^*(u) = B_s(u)\cap D_3.
+\]
+We first develop the local exchange machinery (Subsections~\ref{sec:g7-3ce}–\ref{sec:g7-deg5}), then eliminate all connected instances by splitting on $|D_4|\in\{0,1,\ge 2\}$ (Subsection~\ref{sec:g7-cases}), and finally drop connectivity by restricting to a connected component (Subsection~\ref{sec:g7-drop}).
 
-\subsection{Three-Center Exchange and Theorem~\ref{thm:girth7}(a)}
+\subsection{Three-Center Exchange and Existence of Degree-\texorpdfstring{$3$}{3} Centers}\label{sec:g7-3ce}
 
 \begin{lemma}[Girth-$7$ Three-Center Exchange; cf.~{\cite[Lemma~3.8]{BK26}}]\label{lem:3ce-g7}
 Let $d,e,f\in D$ be distinct, $a,b\in C_d$ distinct, $x\in C_e$ with $ax\in E(G)$, and $y\in C_f$ with $by\in E(G)$. Call a pair $(z,w)\in(C_e\setminus\{x\})\times(C_f\setminus\{y\})$ \emph{valid} if $zw,xw,yz\notin E(G)$ and any edge between $C_e$ and $C_f$ has an endpoint in $\{x,y,z,w\}$. For every valid pair $(z,w)$, there exists a center $h\in D\setminus\{d,e,f\}$ such that:
@@ -332,11 +335,15 @@ Put $T=\{a,b,z,w\}$ and $S=(D\setminus\{d,e,f\})\cup T$. By Lemma~\ref{lem:block
 Since $|S|=|D|+1$, $S$ is not minimal, so some $h\in D\setminus\{d,e,f\}$ has every vertex of $C_h$ adjacent to $T$. By Lemma~\ref{lem:blocks}(ii), each of $\{a,b\}$, $\{z\}$, and $\{w\}$ hits at most one vertex of $C_h$. Therefore $|C_h|\le 3$. Since $\delta(G)\ge 3$, equality holds: $\deg(h)=3$ and the three vertices of $C_h=\{t,u,v\}$ match bijectively with $\{a,b\}$, $z$, and $w$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:girth7}(a)]
+\begin{proposition}[Existence of a Degree-$3$ Center]\label{prop:d3-nonempty}
+$D_3\neq\varnothing$. In particular, $\delta(G)\ge 4$ is impossible.
+\end{proposition}
+
+\begin{proof}
 Since $G$ is nonempty, $D\neq\varnothing$. Pick any $d\in D$, distinct $a,b\in C_d$ ($\deg(d)\ge 3$), and outside neighbors $x\in C_e$ of $a$ and $y\in C_f$ of $b$ ($e,f\in D\setminus\{d\}$). Since $g\ge 7$, $e\neq f$ and $xy\notin E$ (else the $5$-cycle $d\text{--}a\text{--}x\text{--}y\text{--}b\text{--}d$). Because $|C_e\setminus\{x\}|\ge 2$ and $|C_f\setminus\{y\}|\ge 2$, a valid pair $(z,w)$ always exists regardless of the at most one $C_e$--$C_f$ edge $u_0v_0$: if no edge exists, any $(z,w)$ works; if $u_0=x$, pick $w\in C_f\setminus\{y,v_0\}$ and any $z\in C_e\setminus\{x\}$; if $v_0=y$, pick $z\in C_e\setminus\{x,u_0\}$ and any $w\in C_f\setminus\{y\}$; if $u_0\neq x$ and $v_0\neq y$, pick $(u_0,w)$ with $w\in C_f\setminus\{y,v_0\}$. Lemma~\ref{lem:3ce-g7} produces $h\in D_3$, ruling out $\delta(G)\ge 4$.
 \end{proof}
 
-\subsection{Kill-Set Lemma, Quotient Completeness, and \texorpdfstring{$D_3$}{D\_3}-Density}
+\subsection{Kill-Set Lemma, Quotient Completeness, \texorpdfstring{$D_3$}{D\_3}-Density, and Exact Moore Sum}\label{sec:g7-quotient}
 
 \begin{lemma}[Girth-$7$ Kill-Set Lemma]\label{lem:kill-g7}
 Let $d,e,f\in D$ be distinct, $a\in C_d$, and $x\in C_e$ with $ax\in E(G)$. It is impossible that every $z\in C_e\setminus\{x\}$ admits a center $h_z\in D_3\setminus\{d,e,f\}$ with $C_{h_z}=\{t_z,u_z,v_z\}$ pairwise distinct, $at_z\in E(G)$, $zu_z\in E(G)$, and some $w_z\in C_f$ with $w_z v_z\in E(G)$.
@@ -376,78 +383,246 @@ In all three cases, Lemma~\ref{lem:3ce-g7} gives $h_w\in (E_b\setminus\{f\})\cap
 Hence for every $f\in E_b$, the $C_e$--$C_f$ edge is $xw_0$ with $w_0\in C_f\setminus\{y\}$. Fix one $f\in E_b$, pick $z\in C_e\setminus\{x\}$ and $w\in C_f\setminus\{y,w_0\}$. Then $(z,w)$ is valid, so Lemma~\ref{lem:3ce-g7} returns $h\in E_b\setminus\{f\}$ with an edge $zu$ ($u\in C_h$). Yet our claim applied to $h\in E_b$ produces an edge $xw_0'$ between $C_e$ and $C_h$ with $x\neq z$, contradicting Lemma~\ref{lem:blocks}(ii).
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:girth7}(b) and~(c)]
-\emph{Quotient completeness~(b):} Define the block quotient graph $G/D$ on vertex set $D$ by declaring distinct $d,q\in D$ adjacent (written $d\sim_{G/D} q$) if there is an edge between $C_d$ and $C_q$. Because $G$ is connected, $G/D$ is connected. If $G/D$ is not complete, walking along a path in $G$ produces three distinct centers $d,e,q\in D$ with $d\sim_{G/D} e$, $e\sim_{G/D} q$, and $d\not\sim_{G/D} q$. Let $ax$ ($a\in C_d,x\in C_e$) and $w_e u_q$ ($w_e\in C_e, u_q\in C_q$) be the respective edges. By Lemma~\ref{lem:nogap} at center $e$, $w_e=x$ (else $d\sim_{G/D} q$). Now apply Lemma~\ref{lem:master} to $(d,e,a,x)$ to obtain $p\in E_a\setminus\{e\}$ ($a\sim t\in C_p$) with an edge $zs$ ($z\in C_e\setminus\{x\}$, $s\in C_p$). Note $p\neq q$ since $d\sim_{G/D} p$. Applying Lemma~\ref{lem:nogap} at center $e$ to $(x,z)$ gives an edge $v_q v_p$ between $C_q$ and $C_p$; applying Lemma~\ref{lem:nogap} at center $p$ to $(t,v_p)$ forces $v_p=t$ (else $d\sim_{G/D} q$). Then $a\text{--}x\text{--}u_q\text{--}t\text{--}a$ (if $u_q=v_q$) is a $4$-cycle, and $a\text{--}x\text{--}u_q\text{--}q\text{--}v_q\text{--}t\text{--}a$ (if $u_q\neq v_q$) is a $6$-cycle, contradicting $g(G)\ge 7$. Uniqueness of each inter-block edge follows from Lemma~\ref{lem:blocks}(ii).
+\begin{proposition}[Quotient Completeness, $D_3$-Density, and Exact Moore Identities]\label{prop:quotient-moore}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For every $a\in W$, $|E_a^*|=|E_a\cap D_3|\ge 2$.
+  \item If $G$ is connected, then between every two distinct blocks $C_d$ and $C_q$ ($d,q\in D$) there is a unique edge of $G$ ($G/D\cong K_N$). Consequently, for every $d\in D$,
+  \[
+    \sum_{u\in C_d}(\deg(u)-1) = N-1, \qquad
+    \sum_{u\in C_d}|E_u^*| = |D_3\setminus\{d\}|,
+  \]
+  which yields $k\ge 7$ and $2\deg(d)\le k$ for every $d\in D_4$.
+  \item If $G$ is connected, then letting $Q_d=\sum_{u\in C_d}(\deg(u)-1)^2$ for $d\in D$,
+  \begin{align*}
+    \sum_{d\in D} Q_d &= \sum_{x\in W}(\deg(x)-1)^2 \le (N-1)M, \\
+    \deg(d)\,Q_d &\ge (N-1)^2 \quad (\forall d\in D), \qquad\text{and}\qquad N^2(N-1)\le M^2.
+  \end{align*}
+\end{enumerate}
+\end{proposition}
 
-\emph{$D_3$-density~(c)(i):} Given $a\in C_d$, pick any $e\in E_a$ ($ax\in E$). Lemma~\ref{lem:master} at $(d,e,a,x)$ gives $h_1\in (E_a\setminus\{e\})\cap D_3$ ($at_1\in E$). Applying Lemma~\ref{lem:master} a second time at $(d,h_1,a,t_1)$ gives a second center $h_2\in (E_a\setminus\{h_1\})\cap D_3$, so $|E_a\cap D_3|\ge 2$.
+\begin{proof}
+(i)~Given $a\in C_d$, pick any $e\in E_a$ ($ax\in E$). Lemma~\ref{lem:master} at $(d,e,a,x)$ gives $h_1\in (E_a\setminus\{e\})\cap D_3$ ($at_1\in E$). Applying Lemma~\ref{lem:master} a second time at $(d,h_1,a,t_1)$ gives a second center $h_2\in (E_a\setminus\{h_1\})\cap D_3$, so $|E_a^*|\ge 2$.
 
-\emph{Moore--Cauchy--Schwarz~(c)(ii):} Let $W=V\setminus D$ ($|W|=M$), $N=|D|$, and for $u\in W$ let $N_1(u)=N(u)\cap W$ and $N_2(u)=\bigcup_{x\in N_1(u)}(N_1(x)\setminus\{u\})$. Since $g(G)\ge 7$, for each fixed $d\in D$ the radius-$2$ balls $B(u)=\{u\}\cup N_1(u)\cup N_2(u)\subseteq W$ ($u\in C_d$) are pairwise disjoint (any collision creates a cycle of length $\le 6$ through $d$), and $|B(u)|=1+\sum_{x\in N_1(u)}|N_1(x)|$ (no $3$- or $4$-cycle). Hence for every $d\in D$,
+(ii)~Define the block quotient graph $G/D$ on vertex set $D$ by declaring distinct $d,q\in D$ adjacent (written $d\sim_{G/D} q$) if there is an edge between $C_d$ and $C_q$. Because $G$ is connected, $G/D$ is connected. If $G/D$ is not complete, walking along a path in $G$ produces three distinct centers $d,e,q\in D$ with $d\sim_{G/D} e$, $e\sim_{G/D} q$, and $d\not\sim_{G/D} q$. Let $ax$ ($a\in C_d,x\in C_e$) and $w_e u_q$ ($w_e\in C_e, u_q\in C_q$) be the respective edges. By Lemma~\ref{lem:nogap} at center $e$, $w_e=x$ (else $d\sim_{G/D} q$). Now apply Lemma~\ref{lem:master} to $(d,e,a,x)$ to obtain $p\in E_a\setminus\{e\}$ ($a\sim t\in C_p$) with an edge $zs$ ($z\in C_e\setminus\{x\}$, $s\in C_p$). Note $p\neq q$ since $d\sim_{G/D} p$. Applying Lemma~\ref{lem:nogap} at center $e$ to $(x,z)$ gives an edge $v_q v_p$ between $C_q$ and $C_p$; applying Lemma~\ref{lem:nogap} at center $p$ to $(t,v_p)$ forces $v_p=t$ (else $d\sim_{G/D} q$). Then $a\text{--}x\text{--}u_q\text{--}t\text{--}a$ (if $u_q=v_q$) is a $4$-cycle, and $a\text{--}x\text{--}u_q\text{--}q\text{--}v_q\text{--}t\text{--}a$ (if $u_q\neq v_q$) is a $6$-cycle, contradicting $g(G)\ge 7$. Uniqueness of each inter-block edge follows from Lemma~\ref{lem:blocks}(ii).
+
+Hence for every $d\in D$, the sets $\{E_u : u\in C_d\}$ partition $D\setminus\{d\}$ and $\{E_u^* : u\in C_d\}$ partition $D_3\setminus\{d\}$, giving the two displayed sums. Taking any $h_0\in D_3$ (Proposition~\ref{prop:d3-nonempty}) gives $k-1=\sum_{u\in C_{h_0}}|E_u^*|\ge 2\cdot 3=6$, so $k\ge 7$; and for $d\in D_4$, $k=\sum_{u\in C_d}|E_u^*|\ge 2\deg(d)$.
+
+(iii)~For $u\in W$, let $N_1(u)=N(u)\cap W$ (so $|N_1(u)|=\deg(u)-1$) and $N_2(u)=\bigcup_{x\in N_1(u)}(N_1(x)\setminus\{u\})$. Since $g(G)\ge 7$, for each fixed $d\in D$ the radius-$2$ balls $B(u)=\{u\}\cup N_1(u)\cup N_2(u)\subseteq W$ ($u\in C_d$) are pairwise disjoint (any collision creates a cycle of length $\le 6$ through $d$), and $|B(u)|=1+\sum_{x\in N_1(u)}|N_1(x)|$ (no $3$- or $4$-cycle). Hence for every $d\in D$,
 \[
   \sum_{u\in C_d}\Bigl(1+\sum_{x\in N_1(u)}|N_1(x)|\Bigr) \;\le\; M.
 \]
 Summing over all $d\in D$ and using that $\{C_d : d\in D\}$ partitions $W$, double counting along edges of $G[W]$ yields
 \[
-  M + \sum_{x\in W}|N_1(x)|^2 \;\le\; N M, \qquad\text{so}\qquad \sum_{x\in W}|N_1(x)|^2 \;\le\; (N-1)M.
+  M + \sum_{x\in W}(\deg(x)-1)^2 \;\le\; N M, \qquad\text{so}\qquad \sum_{d\in D} Q_d \;=\; \sum_{x\in W}(\deg(x)-1)^2 \;\le\; (N-1)M.
 \]
-On the other hand, by part~(b), each block $C_d$ has exactly $N-1$ edges to other blocks, so $\sum_{u\in C_d}|N_1(u)|=N-1$ and thus $\sum_{x\in W}|N_1(x)|=N(N-1)$. By Cauchy--Schwarz,
-\[
-  N^2(N-1)^2 \;=\; \Bigl(\sum_{x\in W}|N_1(x)|\Bigr)^2 \;\le\; M\sum_{x\in W}|N_1(x)|^2 \;\le\; (N-1)M^2.
-\]
-Cancelling $N-1$ (trivial if $N\le 1$) yields $N^2(N-1)\le M^2$.
+Applying Cauchy--Schwarz to each block $C_d$ (with $\sum_{u\in C_d}(\deg(u)-1)=N-1$) gives $\deg(d)\,Q_d\ge (N-1)^2$, and applying Cauchy--Schwarz to $W$ (with $\sum_{x\in W}(\deg(x)-1)=N(N-1)$) gives $N^2(N-1)^2\le M\sum_{x\in W}(\deg(x)-1)^2\le (N-1)M^2$, hence $N^2(N-1)\le M^2$.
 \end{proof}
 
-\subsection{Impossibility of \texorpdfstring{$\Delta(G)\le 4$}{Delta(G) <= 4} and Regular Graphs: Theorem~\ref{thm:girth7}(d)}
+\subsection{Strengthened Empty-\texorpdfstring{$A_a^*(z)$}{A\_a*(z)} Forcing and Impossibility of \texorpdfstring{$\Delta(G)\le 4$}{Delta(G) <= 4}}\label{sec:g7-deg5}
 
-Given distinct $d,e\in D$, $a\in C_d$, $x\in C_e$ with $ax\in E(G)$, and $z\in C_e\setminus\{x\}$, let
+\begin{lemma}[Strengthened Empty-$A_a^*(z)$ Forcing]\label{lem:empty-Aa-star}
+Let $d,e\in D$ be distinct, $a\in C_d$, $x\in C_e$ with $ax\in E(G)$, and $z\in C_e\setminus\{x\}$. If $A_a^*(z)=\varnothing$, then $|B_b^*(z)|\ge 2$ for every $b\in C_d\setminus\{a\}$. Consequently,
 \[
-  A_a(z) \;=\; B_a(z)\setminus\{e\} \;=\; \{h\in E_a\setminus\{e\} : \exists u\in C_h,\; zu\in E(G)\}.
+  |E_z^*| \;\ge\; 2(\deg(d)-1), \qquad\text{and in particular}\qquad \deg(z) \;\ge\; 2\deg(d)-1 \;\ge\; 5.
 \]
-
-\begin{lemma}[Degree-$5$ Forcing from Empty $A_a(z)$]\label{lem:deg5}
-Let $d,e\in D$ be distinct, $a\in C_d$, $x\in C_e$ with $ax\in E(G)$, and $z\in C_e\setminus\{x\}$. If $A_a(z)=\varnothing$, then $\deg(z)\ge 5$.
 \end{lemma}
 
 \begin{proof}
-Fix $b\in C_d\setminus\{a\}$. We claim $|B_b(z)|\ge 2$. First observe that for any $f\in E_b\setminus B_b(z)$ ($by\in E$, $y\in C_f$), there exists $w\in C_f\setminus\{y\}$ making $(z,w)$ valid: let $u_0v_0$ be the unique $C_e$--$C_f$ edge (Lemma~\ref{lem:nogap}); since $f\notin B_b(z)$ we have $u_0\neq z$, so take $w\in C_f\setminus\{y,v_0\}$ if $u_0=x$, any $w\in C_f\setminus\{y\}$ if $v_0=y$, and $w=v_0$ if $u_0\neq x$ and $v_0\neq y$. Applying Lemma~\ref{lem:3ce-g7} to $(z,w)$ produces $h\in (E_a\setminus\{e\})\cup(E_b\setminus\{f\})$ with $h\in D_3$ and $z$ adjacent to $C_h$; since $A_a(z)=\varnothing$, we have $h\in B_b(z)$, with $C_h=\{t,u,v\}$ pairwise distinct, $bt\in E$, and $zu\in E$.
+Fix $b\in C_d\setminus\{a\}$. Observe first that for any $f\in (E_b\cap D_3)\setminus B_b^*(z)$ (with $by\in E$, $y\in C_f$), since $f\in D_3$ and $f\notin B_b^*(z)=B_b(z)\cap D_3$, we have $f\notin B_b(z)$, so $z$ has no edge to $C_f$. Let $u_1v_1$ be the unique $C_e$--$C_f$ edge (Lemma~\ref{lem:nogap}); since $u_1\neq z$, taking $w\in C_f\setminus\{y,v_1\}$ if $u_1=x$, any $w\in C_f\setminus\{y\}$ if $v_1=y$, and $w=v_1$ otherwise makes $(z,w)$ valid for $(d,e,f,a,b,x,y)$. Applying Lemma~\ref{lem:3ce-g7} to $(z,w)$ produces $h\in (E_a\setminus\{e\})\cup(E_b\setminus\{f\})$ with $h\in D_3$ and $z$ adjacent to $C_h$; since $A_a^*(z)=\varnothing$, we must have $h\in B_b^*(z)$, with $C_h=\{t,u,v\}$ pairwise distinct, $bt\in E$, and $zu\in E$.
 
-Now suppose $|B_b(z)|\le 1$. Since $|E_b|\ge 2$, we can pick $f\in E_b\setminus B_b(z)$ and obtain $f_0\in B_b(z)$ with $C_{f_0}=\{t_0,u_0,v_0\}$, $bt_0\in E$, and $zu_0\in E$. Then $(z,v_0)$ is valid for $(d,e,f_0,a,b,x,t_0)$ (since the unique $C_e$--$C_{f_0}$ edge $zu_0$ is incident to $z$). Lemma~\ref{lem:3ce-g7} applied to $(z,v_0)$ produces $h'\in D\setminus\{d,e,f_0\}$ in $B_b(z)$—a second distinct element of $B_b(z)$, a contradiction.
+Now suppose $|B_b^*(z)|\le 1$. By Proposition~\ref{prop:quotient-moore}(i), $|E_b\cap D_3|\ge 2$, so we may pick $f\in (E_b\cap D_3)\setminus B_b^*(z)$ and obtain $f_0\in B_b^*(z)$ with $C_{f_0}=\{t_0,u_0,v_0\}$, $bt_0\in E$, and $zu_0\in E$. Then $(z,v_0)$ is valid for $(d,e,f_0,a,b,x,t_0)$ (the unique $C_e$--$C_{f_0}$ edge $zu_0$ is incident to $z$, and $t_0,u_0,v_0$ are pairwise distinct). Lemma~\ref{lem:3ce-g7} applied to $(z,v_0)$ produces $h'\in D_3\setminus\{d,e,f_0\}$ in $A_a^*(z)\cup B_b^*(z)=B_b^*(z)$—a second distinct element of $B_b^*(z)$, contradiction.
 
-Hence $|B_b(z)|\ge 2$ for every $b\in C_d\setminus\{a\}$. Because the sets $B_b(z)$ are pairwise disjoint across $b\in C_d\setminus\{a\}$ and each $f\in B_b(z)$ supplies a distinct neighbor of $z$ other than $e$, we obtain
-\[
-  \deg(z) \;\ge\; 1 + \sum_{b\in C_d\setminus\{a\}} |B_b(z)| \;\ge\; 1 + 2(\deg(d)-1) \;\ge\; 5. \qedhere
-\]
+Hence $|B_b^*(z)|\ge 2$ for every $b\in C_d\setminus\{a\}$. Because the sets $B_b^*(z)\subseteq E_b\cap D_3$ are pairwise disjoint across $b\in C_d\setminus\{a\}$ and all lie in $E_z^*$, we obtain $|E_z^*|\ge \sum_{b\in C_d\setminus\{a\}}|B_b^*(z)|\ge 2(\deg(d)-1)$, and hence $\deg(z)=1+|E_z|\ge 1+|E_z^*|\ge 2\deg(d)-1\ge 5$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:girth7}(d) and Corollary~\ref{cor:regular}]
-Suppose $\Delta(G)\le 4$. For every edge $ax$ ($a\in C_d, x\in C_e$, $d\neq e$), every $z\in C_e\setminus\{x\}$ has $\deg(z)\le 4<5$, so by Lemma~\ref{lem:deg5} each $z$ hits some block $h_z\in E_a\setminus\{e\}$. By Lemma~\ref{lem:blocks}(ii), $z\mapsto h_z$ is injective, whence
+\begin{proposition}[Impossibility of $\Delta(G)\le 4$]\label{prop:no-delta4}
+It is impossible that $\Delta(G)\le 4$. In particular, for every $r\ge 3$, $G$ cannot be $r$-regular.
+\end{proposition}
+
+\begin{proof}
+Suppose $\Delta(G)\le 4$. For every edge $ax$ ($a\in C_d, x\in C_e$, $d\neq e$), every $z\in C_e\setminus\{x\}$ has $\deg(z)\le 4<5$, so by Lemma~\ref{lem:empty-Aa-star} each $z$ hits some block $h_z\in A_a^*(z)\subseteq E_a\setminus\{e\}$. By Lemma~\ref{lem:blocks}(ii), $z\mapsto h_z$ is injective, whence
 \[
   \deg(e)-1 = |C_e\setminus\{x\}| \le |E_a\setminus\{e\}| = \deg(a)-2.
 \]
-With $3\le\deg(e)$ and $\deg(a)\le 4$, this forces $\deg(e)=3$ and $\deg(a)=4$. Since every block vertex has an outside edge, $G$ is strictly $(3,4)$-biregular: $\deg(h)=3$ for all $h\in D$ and $\deg(u)=4$ for all $u\in V\setminus D$.
+With $3\le\deg(e)$ and $\deg(a)\le 4$, this forces $\deg(e)=3$ and $\deg(a)=4$. Since every block vertex has an outside edge, $G$ is strictly $(3,4)$-biregular: $\deg(h)=3$ for all $h\in D$ and $\deg(u)=4$ for all $u\in W$.
 
 Fix any $d\in D$ (using nonemptiness) and write $C_d=\{a,b,c\}$. Pick $e_1\in E_a$ ($ax_1\in E$, $x_1\in C_{e_1}$) and write $C_{e_1}=\{x_1,z_1,z_2\}$. Since $|E_a\setminus\{e_1\}|=\deg(a)-2=2$, the injection $z\mapsto h_z$ maps $z_1,z_2$ bijectively onto $E_a\setminus\{e_1\}=\{e_2,e_3\}$, say $z_1\sim u_2\in C_{e_2}$ and $z_2\sim u_3\in C_{e_3}$; in particular, $e_2$ is the unique block in $E_a\setminus\{e_1\}$ hit by $z_1$. Letting $at_2\in E$ ($t_2\in C_{e_2}$), we have $t_2\neq u_2$ (else the $5$-cycle $a\text{--}x_1\text{--}e_1\text{--}z_1\text{--}u_2\text{--}a$), so write $C_{e_2}=\{t_2,u_2,v_2\}$.
 
-For each $s\in\{b,c\}$, recall $B_s(u)=\{f\in E_s : \exists w\in C_f,\; uw\in E\}$ and $|E_s|=3$. We establish the following symmetric lower bound for each $s\in\{b,c\}$:
+For each $s\in\{b,c\}$, we have $|E_s|=3$, and we establish a symmetric lower bound on $|B_s(v_2)|$:
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
-  \item If $|B_s(z_1)|=0$, then $|B_s(v_2)|=3$. Indeed, for each $f\in E_s$, $z_1$ has no edge to $C_f$, so choosing a valid pair $(z_1,w)$ and applying Lemma~\ref{lem:3ce-g7} forces the blocked center $h$ to lie in $E_a\setminus\{e_1\}$ (as $B_s(z_1)=\varnothing$), hence $h=e_2$; since $at_2, z_1u_2\in E$, the third vertex $v_2$ of $C_{e_2}$ must be adjacent to $w\in C_f$.
+  \item If $|B_s(z_1)|=0$, then $|B_s(v_2)|=3$. Indeed, for each $f\in E_s$, $z_1$ has no edge to $C_f$, so choosing a valid pair $(z_1,w)$ and applying Lemma~\ref{lem:3ce-g7} forces the blocked center $h$ into $E_a\setminus\{e_1\}$ (as $B_s(z_1)=\varnothing$), hence $h=e_2$; since $at_2, z_1u_2\in E$, the third vertex $v_2$ of $C_{e_2}$ must be adjacent to $w\in C_f$.
   \item If $|B_s(z_1)|=1$, say $B_s(z_1)=\{f_1\}$ ($s\sim y_1\in C_{f_1}$, $z_1\sim p_1\in C_{f_1}$), then $|B_s(v_2)|\ge 2$. Write $E_s\setminus\{f_1\}=\{f_2,f_3\}$. For each $i\in\{2,3\}$, $z_1$ has no edge to $C_{f_i}$; taking a valid pair $(z_1,w_i)$ in Lemma~\ref{lem:3ce-g7} forces the blocked center $h_i$ into $\{e_2,f_1\}$.
   \begin{itemize}[leftmargin=1.5em]
     \item If $p_1=y_1$, then $h_i\neq f_1$ (since $t',u'\in C_{h_i}$ must be distinct, whereas $sy_1$ and $z_1y_1$ share $y_1$), so $h_2=h_3=e_2$, yielding $f_2,f_3\in B_s(v_2)$.
-    \item If $p_1\neq y_1$, write $C_{f_1}=\{y_1,p_1,q_1\}$. Then $(z_1,q_1)$ is valid for $(d,e_1,f_1,a,s,x_1,y_1)$, and its blocked center $h\neq f_1$ must be $e_2$, forcing $v_2\sim q_1$, so $f_1\in B_s(v_2)$. If $h_2=e_2$ or $h_3=e_2$, we immediately get $|B_s(v_2)|\ge 2$. Otherwise $h_2=h_3=f_1$, forcing $q_1$ to hit \emph{both} $C_{f_2}$ and $C_{f_3}$; by Lemma~\ref{lem:blocks}(ii), $p_1\in C_{f_1}\setminus\{y_1\}$ then has no neighbor in $E_s\setminus\{f_1\}=\{f_2,f_3\}$, so Lemma~\ref{lem:deg5} gives $\deg(p_1)\ge 5$, contradicting $\Delta(G)\le 4$.
+    \item If $p_1\neq y_1$, write $C_{f_1}=\{y_1,p_1,q_1\}$. Then $(z_1,q_1)$ is valid for $(d,e_1,f_1,a,s,x_1,y_1)$, and its blocked center $h\neq f_1$ must be $e_2$, forcing $v_2\sim q_1$, so $f_1\in B_s(v_2)$. If $h_2=e_2$ or $h_3=e_2$, we immediately get $|B_s(v_2)|\ge 2$. Otherwise $h_2=h_3=f_1$, forcing $q_1$ to hit \emph{both} $C_{f_2}$ and $C_{f_3}$; by Lemma~\ref{lem:blocks}(ii), $p_1\in C_{f_1}\setminus\{y_1\}$ then has no neighbor in $E_s\setminus\{f_1\}=\{f_2,f_3\}$, so Lemma~\ref{lem:empty-Aa-star} gives $\deg(p_1)\ge 5$, contradicting $\Delta(G)\le 4$.
   \end{itemize}
 \end{enumerate}
 
-Finally, count neighbors of $z_1$ and $v_2$ (both have degree~$4$):
+Finally, count neighbors of $z_1$ and $v_2$ (both have degree~$4$): $z_1$ is adjacent to $e_1$, to $u_2\in C_{e_2}$, and to distinct vertices across $B_b(z_1)$ and $B_c(z_1)$, so $|B_b(z_1)|+|B_c(z_1)|\le 2$; similarly, $v_2$ is adjacent to $e_2$, to at least one block in $E_a\setminus\{e_2\}$ (by Lemma~\ref{lem:empty-Aa-star}, since $\deg(v_2)=4<5$), and to distinct vertices across $B_b(v_2)$ and $B_c(v_2)$, so $|B_b(v_2)|+|B_c(v_2)|\le 2$. If $|B_b(z_1)|=0$, then~(i) gives $|B_b(v_2)|=3>2$; symmetrically $|B_c(z_1)|\neq 0$. Thus $|B_b(z_1)|=|B_c(z_1)|=1$, and~(ii) gives $|B_b(v_2)|+|B_c(v_2)|\ge 4>2$, a contradiction. The nonexistence of $r$-regular graphs ($r\ge 3$) follows immediately from Proposition~\ref{prop:d3-nonempty} (for $r\ge 4$) and this result (for $r=3$).
+\end{proof}
+
+\subsection{Elimination of All Connected Instances: \texorpdfstring{$t=0$}{t = 0}, \texorpdfstring{$t=1$}{t = 1}, and \texorpdfstring{$t\ge 2$}{t >= 2}}\label{sec:g7-cases}
+
+Assume now that $G$ is \emph{connected}, so Proposition~\ref{prop:quotient-moore}(ii)–(iii) applies, and set $t=|D_4|=N-k$. We first record two short auxiliary lemmas.
+
+\begin{lemma}[High-Degree Center Forces $k\ge 11$]\label{lem:k11}
+If $D_4\neq\varnothing$ (i.e., $t\ge 1$), then $k=|D_3|\ge 11$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $d\in D_4$ ($\deg(d)\ge 4$) and $k\le 10$. By Proposition~\ref{prop:quotient-moore}(ii), $\sum_{a\in C_d}|E_a^*|=k\le 10<12\le 3\deg(d)$, so some $a\in C_d$ satisfies $|E_a^*|\le 2$, hence $|E_a^*|=2$ by Proposition~\ref{prop:quotient-moore}(i). Choose $e\in E_a^*$ ($a\sim x\in C_e$, $\deg(e)=3$). Then $|E_a^*\setminus\{e\}|=1$ while $|C_e\setminus\{x\}|=2$. By Lemma~\ref{lem:blocks}(ii), at most one vertex of $C_e\setminus\{x\}$ hits the unique center in $E_a^*\setminus\{e\}$, so some $z_0\in C_e\setminus\{x\}$ satisfies $A_a^*(z_0)=\varnothing$. By Lemma~\ref{lem:empty-Aa-star}, $|E_{z_0}^*|\ge 2(\deg(d)-1)\ge 6$. Since the other two vertices of $C_e$ each have $|E_u^*|\ge 2$ (Proposition~\ref{prop:quotient-moore}(i)), Proposition~\ref{prop:quotient-moore}(ii) at $e\in D_3$ yields
+\[
+  k-1 \;=\; \sum_{u\in C_e}|E_u^*| \;\ge\; 6+2+2 \;=\; 10,
+\]
+whence $k\ge 11$, contradiction.
+\end{proof}
+
+\begin{lemma}[No $4$-Regular Triangle-Free Graph on $9$ Vertices]\label{lem:4reg9}
+No triangle-free simple graph $H$ on $9$ vertices is $4$-regular.
+\end{lemma}
+
+\begin{proof}
+Suppose $H$ is $4$-regular and triangle-free on $9$ vertices. Fix $v_0\in V(H)$, let $I=N_H(v_0)$ ($|I|=4$) and $R=V(H)\setminus(\{v_0\}\cup I)$ ($|R|=4$). Since $H$ is triangle-free, $I$ is independent; each $u\in I$ is adjacent to $v_0$ and to $3$ vertices of $R$, giving $\sum_{r\in R}|N_H(r)\cap I|=\sum_{u\in I}|N_H(u)\cap R|=12$. As every $r\in R$ satisfies $|N_H(r)\cap I|+|N_H(r)\cap R|=4$, summing over $R$ yields $\sum_{r\in R}|N_H(r)\cap R|=16-12=4$. Pick an edge $r_1r_2$ inside $H[R]$. We claim $|N_H(r_1)\cap R|+|N_H(r_2)\cap R|\le 3$: otherwise $\sum_{r\in R\setminus\{r_1,r_2\}}|N_H(r)\cap R|=0$, which forces $N_H(r_1)\cap R\subseteq\{r_2\}$ and $N_H(r_2)\cap R\subseteq\{r_1\}$, contradicting $|N_H(r_1)\cap R|+|N_H(r_2)\cap R|\ge 4$. Hence
+\[
+  |N_H(r_1)\cap I|+|N_H(r_2)\cap I| \;=\; 8 - \bigl(|N_H(r_1)\cap R|+|N_H(r_2)\cap R|\bigr) \;\ge\; 5 \;>\; 4 = |I|,
+\]
+so $r_1$ and $r_2$ share a neighbor $u\in I$, forming a triangle $r_1\text{--}r_2\text{--}u\text{--}r_1$.
+\end{proof}
+
+We now eliminate all three cases $t=0$, $t=1$, and $t\ge 2$.
+
+\begin{proposition}[Case $t=0$]\label{prop:t0}
+It is impossible that $D_4=\varnothing$ (i.e., $\deg(d)=3$ for all $d\in D$).
+\end{proposition}
+
+\begin{proof}
+Suppose $D_3=D$, so $k=N$ and $M=3N$. By Proposition~\ref{prop:quotient-moore}(ii)–(iii), $7\le N$ and $N^2(N-1)\le M^2=9N^2$, whence $N\in\{7,8,9,10\}$.
 \begin{itemize}[leftmargin=1.5em]
-  \item $z_1$ is adjacent to $e_1$, to $u_2\in C_{e_2}$, and to distinct vertices across $B_b(z_1)$ and $B_c(z_1)$ (pairwise disjoint since $E_a,E_b,E_c$ are disjoint), so $|B_b(z_1)|+|B_c(z_1)|\le 4-2=2$.
-  \item $v_2$ is adjacent to $e_2$, to at least one block in $E_a\setminus\{e_2\}$ (by Lemma~\ref{lem:deg5}, since $\deg(v_2)=4<5$), and to distinct vertices across $B_b(v_2)$ and $B_c(v_2)$, so $|B_b(v_2)|+|B_c(v_2)|\le 4-2=2$.
+  \item \emph{$N\in\{7,8\}$:} For every $d\in D$ and $v\in C_d$, $\sum_{u\in C_d}(\deg(u)-1)=N-1\le 7$ with each term $\ge 2$, forcing $\deg(v)-1\le 7-4=3$, i.e., $\deg(v)\le 4$. Thus $\Delta(G)\le 4$, contradicting Proposition~\ref{prop:no-delta4}.
+  \item \emph{$N=10$:} Here $M=30$ and $(N-1)M=270$. For every $d\in D$, Proposition~\ref{prop:quotient-moore}(iii) gives $3Q_d\ge 9^2=81$, so $Q_d\ge 27$. By Proposition~\ref{prop:no-delta4}, some vertex $v_0$ has $\deg(v_0)\ge 5$; necessarily $v_0\in C_{d_0}$ for some $d_0\in D$. Writing $x_0=\deg(v_0)-1\ge 4$ and $x_1,x_2$ for $\deg(u)-1$ on $C_{d_0}\setminus\{v_0\}$, we have $x_0+x_1+x_2=9$, and
+  \[
+    2\bigl(x_0^2+x_1^2+x_2^2\bigr) = (x_1-x_2)^2 + 3(x_0-4)^2 + 6(x_0-4) + 57 \ge 57,
+  \]
+  so $Q_{d_0}\ge 29$ (as $Q_{d_0}$ is an integer). Hence $\sum_{d\in D}Q_d\ge 9\cdot 27+29=272>270=(N-1)M$, contradicting Proposition~\ref{prop:quotient-moore}(iii).
+  \item \emph{$N=9$:} Every block $C_d$ satisfies $|C_d|=3$ and $\sum_{u\in C_d}(\deg(u)-1)=8$ with each term $\ge 2$. First observe that for any inter-block edge $ax$ ($a\in C_d$, $x\in C_e$, $d\neq e$) with $\deg(a)=3$, we have $|E_a\setminus\{e\}|=1$ and $|C_e\setminus\{x\}|=2$, so by Lemma~\ref{lem:blocks}(ii) some $z\in C_e\setminus\{x\}$ satisfies $A_a(z)=\varnothing$ (and hence $A_a^*(z)=\varnothing$). Lemma~\ref{lem:empty-Aa-star} forces $\deg(z)\ge 5$; since $(\deg(x)-1)+(\deg(z)-1)+(\deg(z')-1)=8$ with $\deg(z)-1\ge 4$ and $\deg(x)-1,\deg(z')-1\ge 2$, this forces $\deg(x)=3$, $\deg(z)=5$, and $\deg(z')=3$.
+
+  Now fix any $d\in D$. Since $3\cdot 3=9>8$, $C_d$ contains a vertex $a$ of degree~$3$. Pick an outside neighbor $x\in C_e$ of $a$; the observation applied to $(a,x)$ yields $\deg(x)=3$, and applied in reverse to $(x,a)$ forces $C_d$ to contain a unique vertex $v_d$ of degree~$5$ (with the other two vertices of $C_d$ having degree~$3$). Letting $V_5=\{v_d : d\in D\}$ ($|V_5|=9$), no vertex of degree~$3$ in $W$ can be adjacent to any $v\in V_5$ (else the observation forces $\deg(v)=3$). Thus every $v\in V_5$ has all $4$ of its neighbors in $W$ lying inside $V_5$, so $G[V_5]$ is a $4$-regular triangle-free graph on $9$ vertices, contradicting Lemma~\ref{lem:4reg9}. \qedhere
 \end{itemize}
-If $|B_b(z_1)|=0$, then~(i) gives $|B_b(v_2)|=3>2$, a contradiction. Symmetrically $|B_c(z_1)|\neq 0$. Thus $|B_b(z_1)|=|B_c(z_1)|=1$, and~(ii) gives $|B_b(v_2)|+|B_c(v_2)|\ge 2+2=4>2$, a contradiction. This proves Theorem~\ref{thm:girth7}(d). Corollary~\ref{cor:regular} follows immediately from Theorem~\ref{thm:girth7}(a) (for $r\ge 4$) and Theorem~\ref{thm:girth7}(d) (for $r=3$).
+\end{proof}
+
+\begin{proposition}[Case $t=1$]\label{prop:t1}
+It is impossible that $|D_4|=1$.
+\end{proposition}
+
+\begin{proof}
+Suppose $D_4=\{d_0\}$, so $N=k+1$. By Lemma~\ref{lem:k11}, $k\ge 11$, and by Proposition~\ref{prop:quotient-moore}(ii), $2\deg(d_0)\le k$. Thus $2M=2(3k+\deg(d_0))\le 7k$. On the other hand, Proposition~\ref{prop:quotient-moore}(iii) gives $3Q_d\ge (N-1)^2=k^2$ for every $d\in D_3$, so
+\[
+  k^3 \;=\; \sum_{d\in D_3} k^2 \;\le\; 3\sum_{d\in D_3} Q_d \;\le\; 3\sum_{d\in D} Q_d \;\le\; 3(N-1)M \;=\; 3kM.
+\]
+Hence $2k^2\le 6M\le 21k$, giving $2k\le 21$ and $k\le 10$, contradicting $k\ge 11$.
+\end{proof}
+
+\begin{proposition}[Case $t\ge 2$]\label{prop:tge2}
+It is impossible that $t=|D_4|\ge 2$.
+\end{proposition}
+
+\begin{proof}
+Suppose $t=|D_4|\ge 2$, and set $S=\sum_{d\in D_4}\deg(d)$, so $M=3k+S$. By Lemma~\ref{lem:k11}, $k\ge 11$. By Proposition~\ref{prop:quotient-moore}(ii), $2\deg(d)\le k$ for every $d\in D_4$, and summing over $D_4$ gives $2S\le kt$.
+
+\emph{Step A (Pairwise degree inequality on $D_4$).}
+Let $d,e\in D_4$ be distinct ($r=\deg(d)\ge 4$, $\deg(e)\ge 4$), and let $ax$ ($a\in C_d, x\in C_e$) be the unique $C_d$--$C_e$ edge. Partition $Z=C_e\setminus\{x\}$ into $Z_1=\{z\in Z : A_a^*(z)\neq\varnothing\}$ and $Z_0=Z\setminus Z_1$. Since $e\notin D_3$, $A_a^*(z)\subseteq E_a^*$; by Lemma~\ref{lem:blocks}(ii), picking one center in $A_a^*(z)$ injects $Z_1$ into $E_a^*$, so $|Z_1|\le |E_a^*|$ and hence $|Z_0|+|E_a^*|+1\ge\deg(e)$. By Lemma~\ref{lem:empty-Aa-star}, every $z\in Z_0$ satisfies $|E_z^*|\ge 2r-2=2+(2r-4)$, while every $z\in C_e\setminus Z_0$ satisfies $|E_z^*|\ge 2$ (Proposition~\ref{prop:quotient-moore}(i)). Summing over $C_e$ via Proposition~\ref{prop:quotient-moore}(ii) gives
+\[
+  k \;=\; \sum_{z\in C_e}|E_z^*| \;\ge\; 2\deg(e) + (2r-4)|Z_0|.
+\]
+Multiplying $|Z_0|+|E_a^*|+1\ge\deg(e)$ by $2r-4\ge 4$ and adding $2\deg(e)$ yields
+\begin{equation}\label{eq:pair-d4}
+  (2r-2)\deg(e) \;\le\; k + (2r-4)\bigl(|E_a^*|+1\bigr).
+\end{equation}
+
+\emph{Step B (Block AM--GM and fraction-free $1/r$ cancellation).}
+Fix $d\in D_4$ with $r=\deg(d)\ge 4$, and for each $a\in C_d$ let $E_a'=E_a\cap D_4$. Since $G/D\cong K_N$, the sets $\{E_a' : a\in C_d\}$ partition $D_4\setminus\{d\}$ (so $\sum_{a\in C_d}|E_a'|=t-1$), and $|E_a'|+|E_a^*|=|E_a|=\deg(a)-1$ for every $a\in C_d$. Summing~\eqref{eq:pair-d4} over all $e\in D_4\setminus\{d\}$ gives
+\[
+  (2r-2)(S-r) \;\le\; (k+2r-4)(t-1) + (2r-4)\sum_{a\in C_d}|E_a'|\,|E_a^*|.
+\]
+By AM--GM, $4|E_a'|\,|E_a^*|\le (|E_a'|+|E_a^*|)^2=(\deg(a)-1)^2$, so $4\sum_{a\in C_d}|E_a'|\,|E_a^*|\le Q_d$. Multiplying the displayed inequality by $2$ and substituting $4\sum|E_a'|\,|E_a^*|\le Q_d$ gives
+\[
+  4(r-1)(S-r) \;\le\; 2(k+2r-4)(t-1) + (r-2)Q_d.
+\]
+Using the algebraic identity $4(r-1)(S-r)-2(k+2r-4)(t-1)=4(r-2)(S-r-t+1)+(2k-4r)-(2kt-4S)$ together with $2k-4r\ge 0$, we obtain
+\[
+  4(r-2)(S-r-t+1) \;\le\; (r-2)Q_d + (2kt-4S).
+\]
+Now multiply this inequality by $r(N-1)^2>0$, multiply the block Cauchy--Schwarz inequality $(N-1)^2\le rQ_d$ (Proposition~\ref{prop:quotient-moore}(iii)) by $2(r-2)(2kt-4S)\ge 0$, and add. Because $r\ge 4$ implies $2(r-2)\ge r$, the term $r(2kt-4S)(N-1)^2$ is absorbed into $2(r-2)(2kt-4S)(N-1)^2$ (dropping the nonnegative remainder $(r-4)(2kt-4S)(N-1)^2$), yielding
+\[
+  r(r-2)\cdot 4(N-1)^2(S-r-t+1) \;\le\; r(r-2)\cdot\bigl((N-1)^2+4kt-8S\bigr)Q_d.
+\]
+Cancelling $r(r-2)\ge 8>0$ gives, for every $d\in D_4$,
+\begin{equation}\label{eq:qd-lower}
+  4(N-1)^2(S-\deg(d)-t+1) \;\le\; \bigl((N-1)^2+4kt-8S\bigr)Q_d.
+\end{equation}
+
+\emph{Step C (Global sum and Master Polynomial contradiction).}
+Summing~\eqref{eq:qd-lower} over all $d\in D_4$ (using $\sum_{d\in D_4}\deg(d)=S$) yields
+\begin{equation}\label{eq:sum-qd-lb}
+  4(N-1)^2(t-1)(S-t) \;\le\; \bigl((N-1)^2+4kt-8S\bigr)\sum_{d\in D_4}Q_d.
+\end{equation}
+Meanwhile, Proposition~\ref{prop:quotient-moore}(iii) gives $3\sum_{d\in D_3}Q_d\ge k(N-1)^2$ and $\sum_{d\in D_3}Q_d+\sum_{d\in D_4}Q_d\le (N-1)(3k+S)$. Writing $Q=3S-k(k+t-10)$ (with $N=k+t$), we obtain
+\[
+  3\sum_{d\in D_4}Q_d \;\le\; 3(N-1)(3k+S)-k(N-1)^2 \;=\; (N-1)Q.
+\]
+In particular, $Q\ge 0$. Since $(N-1)^2+4kt-8S\ge (N-1)^2>0$ (as $2S\le kt$), multiplying~\eqref{eq:sum-qd-lb} by $3$, substituting $3\sum_{d\in D_4}Q_d\le (N-1)Q$, and cancelling $N-1>0$ yields
+\[
+  12(N-1)(t-1)(S-t) \;\le\; \bigl((N-1)^2+4kt-8S\bigr)Q.
+\]
+Multiplying by $3$ and substituting $3S=Q+k(k+t-10)$ and $N=k+t$ produces the exact polynomial identity
+\begin{align}
+  0 &\;\le\; 3\Bigl(\bigl((N-1)^2+4kt-8S\bigr)Q - 12(N-1)(t-1)(S-t)\Bigr) \notag\\
+    &\;=\; -8Q^2 + c(k,t)\,Q - 12(k+t-1)(t-1)\bigl(k(k+t-10)-3t\bigr),\label{eq:master-poly}
+\end{align}
+where $c(k,t)=-5k^2-2kt-9t^2+86k+18t-9$. Note that $k(k+t-10)-3t=k(k-10)+(k-3)t>0$ since $k\ge 11$ and $t\ge 2$, so the constant term in~\eqref{eq:master-poly} is strictly negative.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $t\ge 6$, then rewriting $c(k,t)$ around $(k,t)=(11,6)$ gives
+  \[
+    c(k,t) \;=\; -\Bigl(5(k-11)^2 + 2(k-11)(t-6) + 9(t-6)^2 + 36(k-11) + 112(t-6) + 16\Bigr) \;<\; 0,
+  \]
+  so every term on the right-hand side of~\eqref{eq:master-poly} is $\le 0$ and the last is $<0$, a contradiction.
+  \item If $2\le t\le 5$, then $0\le 2Q=6S-2k(k+t-10)\le 3kt-2k(k+t-10)=k(t-2k+20)$ forces $2k\le t+20\le 25$, hence $k\in\{11,12\}$ and $t\ge 2k-20$. Writing $Q_{\max}=\lfloor k(t-2k+20)/2\rfloor$ and $C(k,t)=12(k+t-1)(t-1)(k(k+t-10)-3t)$, only six integer pairs $(k,t)$ remain:
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}ccccc@{}}
+  \toprule
+  $(k,t)$ & $c(k,t)$ & $Q_{\max}$ & $C(k,t)$ & Upper bound $c(k,t)Q_{\max}-C(k,t)$ \\
+  \midrule
+  $(11,2)$ & $288$ & $0$ & $3{,}888$ & $-3{,}888 < 0$ \\
+  $(11,3)$ & $239$ & $5$ & $10{,}920$ & $-9{,}725 < 0$ \\
+  $(11,4)$ & $172$ & $11$ & $21{,}672$ & $-19{,}780 < 0$ \\
+  $(11,5)$ & $87$ & $16$ & $36{,}720$ & $-35{,}328 < 0$ \\
+  $(12,4)$ & $135$ & $0$ & $32{,}400$ & $-32{,}400 < 0$ \\
+  $(12,5)$ & $48$ & $6$ & $52{,}992$ & $-52{,}704 < 0$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  In all six cases, the right-hand side of~\eqref{eq:master-poly} is strictly negative, a contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Dropping Connectivity: Proof of Theorem~\ref{thm:girth7}}\label{sec:g7-drop}
+
+\begin{proof}[Proof of Theorem~\ref{thm:girth7}]
+Suppose for contradiction that $G$ is a finite nonempty well-ve-covered graph with $\delta(G)\ge 3$ and $g(G)\ge 7$ admitting an efficient dominating set~$D$. Pick any vertex $v_0\in V(G)$, let $C=\{v\in V(G) : v \text{ is reachable from } v_0 \text{ in } G\}$ be the vertex set of its connected component, and set $H=G[C]$, $D_C=D\cap C$, and $D_{\mathrm{out}}=D\setminus C$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $H$ is finite, nonempty ($v_0\in C$), and connected.
+  \item Every cycle in $H$ is a cycle of the same length in $G$, so $g(H)\ge g(G)\ge 7$.
+  \item Because no edge of $G$ crosses between $C$ and $V(G)\setminus C$, $\deg_H(u)=\deg_G(u)\ge 3$ for every $u\in C$, and $D_C$ is an efficient dominating set of~$H$.
+  \item $H$ is well-ve-covered: for any minimal independent ve-dominating set $S$ of $H$, the disjoint union $S\cup D_{\mathrm{out}}$ is an independent ve-dominating set of $G$ (no cross-edges exist, $S$ ve-dominates $H$, and $D_{\mathrm{out}}$ dominates $V(G)\setminus C$). Moreover, every $u\in S$ retains its private neighbor in $C$, while every $d\in D_{\mathrm{out}}$ has a neighbor $p\in V(G)\setminus C$ (as $\deg_G(d)\ge 3$) whose unique neighbor in $D_{\mathrm{out}}$ is $d$ and which has no edge to $C$, so $p\in\mathrm{priv}_G(S\cup D_{\mathrm{out}},d)$. By the private-neighbor criterion, $S\cup D_{\mathrm{out}}$ is a minimal independent ve-dominating set of~$G$. Hence any two minimal independent ve-dominating sets $S_1,S_2$ of $H$ satisfy $|S_1|+|D_{\mathrm{out}}|=|S_2|+|D_{\mathrm{out}}|$, so $|S_1|=|S_2|$.
+\end{enumerate}
+Applying Propositions~\ref{prop:t0}–\ref{prop:tge2} to the connected graph $H$ and its efficient dominating set $D_C$ yields a contradiction in every case $t\in\{0,1,\ge 2\}$.
 \end{proof}
 
 \section{Canonical Examples and Benchmark Verification}\label{sec:examples}
 
-To ground Theorems~\ref{thm:girth8} and~\ref{thm:girth7} in concrete classical graphs, the companion repository (\url{https://github.com/king-tero/well-ve-covered-girth}) includes a zero-dependency Python~3 verification script (\texttt{verify\_examples.py}, verified under \texttt{python3 -O}) that independently analyzes six canonical benchmark graphs (Table~\ref{tab:examples}): the cycles $C_9$ and $C_8$, the Petersen graph~\cite{Petersen1898}, the Heawood graph~\cite{Heawood1890}, the McGee graph~\cite{McGee60} (the unique $(3,7)$-cage~\cite{Tutte66}), and the Coxeter graph~\cite{Tutte60,Biggs73}.
+To ground Theorems~\ref{thm:girth8} and~\ref{thm:girth7} in concrete classical graphs, our companion repository provides a zero-dependency Python~3 verification script (\texttt{verify\_examples.py}, run under \texttt{python3 -O}) at \url{https://github.com/king-tero/well-ve-covered-girth}, analyzing six canonical benchmarks (Table~\ref{tab:examples}): the cycles $C_9$ and $C_8$, the Petersen graph~\cite{Petersen1898}, the Heawood graph~\cite{Heawood1890}, the McGee graph~\cite{McGee60} (the unique $(3,7)$-cage~\cite{Tutte66}), and the Coxeter graph~\cite{Tutte60,Biggs73}.
 
 \begin{table}[htbp]
 \centering
@@ -469,24 +644,24 @@ Coxeter & $28$ & $3$ & $7$ & $8$ ($|D|=7$) & $\supseteq\{7,8,9\}$ & Every $G/D\c
 \end{tabularx}
 \end{table}
 
-Two cubic girth-$7$ benchmarks clarify the role of the hypotheses in Theorem~\ref{thm:girth7}:
+Two cubic girth-$7$ benchmarks clarify the landscape around Theorem~\ref{thm:girth7} and Corollary~\ref{cor:dichotomy}:
 \begin{itemize}[leftmargin=1.5em]
-  \item The \textbf{McGee graph} ($n=24$, unique $(3,7)$-cage~\cite{McGee60,Tutte66}) is neither well-ve-covered nor efficiently dominable (verified exhaustively by exact-cover backtracking); it shows that cubic girth-$7$ graphs need not admit efficient dominating sets, underscoring why bridging well-ve-coveredness to efficient domination at girth~$7$ is nontrivial.
-  \item The \textbf{Coxeter graph} ($n=28$, $3$-regular, $g=7$, constructed via its standard $\mathbb{Z}_7$-cyclic presentation~\cite{Tutte60,Biggs73}) has exactly $8$ efficient dominating sets, all of cardinality $N=7$. For every one of these sets $D$, the block quotient $G/D$ is complete ($K_7$) and satisfies $N^2(N-1)=294\le 441=M^2$. Thus the structural conclusions of Theorem~\ref{thm:girth7}(a)–(c) are jointly realizable among cubic girth-$7$ graphs admitting efficient dominating sets—yet, in agreement with Corollary~\ref{cor:regular}, the Coxeter graph is not well-ve-covered, admitting minimal independent ve-dominating sets of sizes $7, 8$, and~$9$.
+  \item The \textbf{McGee graph} ($n=24$, unique $(3,7)$-cage~\cite{McGee60,Tutte66}) is neither well-ve-covered nor efficiently dominable (verified exhaustively by exact-cover backtracking); it illustrates that girth-$7$ graphs with $\delta\ge 3$ need not admit efficient dominating sets, underscoring why the remaining open half of Conjecture~5.6 (Corollary~\ref{cor:dichotomy}(ii)) lives strictly outside the efficiently dominable regime.
+  \item The \textbf{Coxeter graph} ($n=28$, $3$-regular, $g=7$, constructed via its standard $\mathbb{Z}_7$-cyclic presentation~\cite{Tutte60,Biggs73}) has exactly $8$ efficient dominating sets, all of cardinality $N=7$. For every one of these sets $D$, the block quotient $G/D$ is complete ($K_7$) and satisfies $N^2(N-1)=294\le 441=M^2$. Thus the intermediate block-geometry constraints of Propositions~\ref{prop:d3-nonempty} and~\ref{prop:quotient-moore} are jointly realizable at girth~$7$ with $\delta=3$—yet, in agreement with Theorem~\ref{thm:girth7}, the Coxeter graph is not well-ve-covered, admitting minimal independent ve-dominating sets of sizes $7, 8$, and~$9$.
 \end{itemize}
 
 \section{Formal Verification in Lean~4 and Disclosure}\label{sec:lean}
 
-Every theorem and lemma in Sections~\ref{sec:prelim}–\ref{sec:girth7} has been formalized from scratch in Lean~4.34.1 + Mathlib in the companion repository (\url{https://github.com/king-tero/well-ve-covered-girth}) with \texttt{autoImplicit = false}, \texttt{warningAsError = true}, zero \texttt{sorry}, zero \texttt{native\_decide}, and compile-time \texttt{\#guard\_msgs} axiom checks in \texttt{WellVECovered/AxiomAudit.lean} confirming that all $21$ exported theorems and core definition bridges depend solely on Lean's standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:leanmap} lists the correspondence between manuscript results and verified Lean declarations.
+Every theorem, proposition, and lemma in Sections~\ref{sec:prelim}–\ref{sec:girth7} has been formalized from scratch in Lean~4.34.1 + Mathlib with \texttt{autoImplicit = false}, \texttt{warningAsError = true}, no \texttt{sorry}, and no \texttt{native\_decide} (\url{https://github.com/king-tero/well-ve-covered-girth}). Compile-time \texttt{\#guard\_msgs} axiom checks in \texttt{AxiomAudit.lean} confirm that all $22$ exported theorems and $2$ core definition-bridge lemmas ($24$ guarded declarations total) depend solely on Lean's standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:leanmap} lists the correspondence between manuscript results and verified Lean declarations.
 
 \begin{table}[htbp]
 \centering
-\caption{Correspondence between manuscript results and Lean~4.34.1 declarations (all audited in \texttt{AxiomAudit.lean}).}
+\caption{Correspondence between manuscript results and Lean~4.34.1 declarations. All $22$ exported theorems and $2$ core definition bridges are guarded in \texttt{AxiomAudit.lean}; key intermediate lemmas are also listed.}
 \label{tab:leanmap}
 \footnotesize
 \renewcommand{\leanid}[1]{\texttt{\scriptsize #1}}
 \renewcommand{\arraystretch}{1.08}
-\begin{tabularx}{\textwidth}{@{}L{4.95cm}L{2.85cm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}L{4.85cm}L{2.85cm}Y@{}}
 \toprule
 Manuscript result & Lean module & Verified declaration(s) \\
 \midrule
@@ -494,16 +669,19 @@ Well-ve-dom.\ $\Rightarrow$ well-ve-cov.; def.\ bridge & \texttt{Defs.lean} & \l
 Block uniqueness at $g\ge 7$ (Lem.~\ref{lem:blocks}(ii)) & \texttt{EfficientDom.lean} & \leanid{efficientDom\_block\_at\_most\_one\_edge} \\
 Efficient dom.\ at $g\ge 8$ (\cite[Cor.~3.6]{BK26}) & \texttt{EfficientDom.lean} & \leanid{exists\_efficient\_dom} \\
 Degree-$2$ center at $g\ge 8$ (\cite[Lem.~3.8]{BK26}) & \texttt{EfficientDom.lean} & \leanid{exists\_deg\_two\_center} \\
+Lemma~\ref{lem:claimA} (Claim~A, $g\ge 8$) & \texttt{GirthEight.lean} & \leanid{nine\_cycle\_two\_deg\_two\_iso\_cycleGraph9} \\
 Theorem~\ref{thm:girth8} ($g\ge 8 \iff G\cong C_9$) & \texttt{GirthEight.lean} & \leanid{wellVECovered\_girth\_ge\_eight\_iso\_cycleGraph9}, \leanid{wellVECovered\_girth\_ge\_eight\_iff\_iso\_cycleGraph9} \\
 Corollary~\ref{cor:conj1}(i) (Conj.~5.5: $g\ne 8$; $g\le 9$) & \texttt{GirthEight.lean} & \leanid{no\_wellVECovered\_girth\_8}, \leanid{no\_wellVECovered\_girth\_ge\_10} \\
 Corollary~\ref{cor:conj1}(ii) ($\delta\ge 3 \implies g\le 7$) & \texttt{GirthEight.lean} & \leanid{no\_wellVECovered\_delta3\_girth\_ge\_8} \\
 $C_9$ well-ve-dom.\ / well-ve-cov. & \texttt{GirthEight.lean} & \leanid{cycleGraph9\_isWellVEDominated}, \leanid{cycleGraph9\_isWellVECovered} \\
 Corollary~\ref{cor:conj1}(iii) (proper $\implies g\le 7$) & \texttt{GirthEight.lean} & \leanid{proper\_wellVECovered\_girth\_le\_7} \\
-Theorem~\ref{thm:girth7}(a) ($D_3\neq\varnothing$; no $\delta\ge 4$) & \texttt{GirthSeven.lean} & \leanid{exists\_deg\_three\_center\_g7}, \leanid{no\_delta\_ge\_4\_girth\_7\_efficient\_dom} \\
-Theorem~\ref{thm:girth7}(b) (unique edge; $G/D\cong K_{|D|}$) & \texttt{GirthSeven.lean} & \leanid{quotient\_complete\_g7}, \leanid{quotient\_unique\_edge\_g7} \\
-Theorem~\ref{thm:girth7}(c) ($D_3$-density; Moore--CS) & \texttt{GirthSeven.lean} & \leanid{deg\_three\_density\_g7}, \leanid{moore\_cauchy\_schwarz\_g7} \\
-Theorem~\ref{thm:girth7}(d) (no $\Delta\le 4$) & \texttt{GirthSeven.lean} & \leanid{no\_max\_deg\_le\_4\_girth\_7\_efficient\_dom} \\
-Corollary~\ref{cor:regular} (no $r$-regular, $r\ge 3$) & \texttt{GirthSeven.lean} & \leanid{no\_regular\_girth\_7\_efficient\_dom} \\
+Proposition~\ref{prop:d3-nonempty} ($D_3\neq\varnothing$; no $\delta\ge 4$) & \texttt{GirthSeven.lean} & \leanid{exists\_deg\_three\_center\_g7}, \leanid{no\_delta\_ge\_4\_girth\_7\_efficient\_dom} \\
+Proposition~\ref{prop:quotient-moore} ($G/D\cong K_{|D|}$, $D_3$-dens., Moore) & \texttt{GirthSeven.lean} & \leanid{quotient\_complete\_g7}, \leanid{quotient\_unique\_edge\_g7}, \leanid{deg\_three\_density\_g7}, \leanid{moore\_block\_identities\_g7}, \leanid{D3\_card\_bounds\_g7}, \leanid{moore\_cauchy\_schwarz\_g7} \\
+Lemma~\ref{lem:empty-Aa-star} (empty $A_a^*(z)$ forcing) & \texttt{GirthSeven.lean} & \leanid{empty\_Aa\_star\_lower\_bound} \\
+Proposition~\ref{prop:no-delta4} (no $\Delta\le 4$; no $r$-reg.) & \texttt{GirthSeven.lean} & \leanid{no\_max\_deg\_le\_4\_girth\_7\_efficient\_dom}, \leanid{no\_regular\_girth\_7\_efficient\_dom} \\
+Lemmas~\ref{lem:k11}–\ref{lem:4reg9} ($k\ge 11$; no $4$-reg.\ $9$-graph) & \texttt{GirthSeven.lean} & \leanid{deg4\_center\_forces\_k\_ge\_11}, \leanid{no\_triangle\_free\_4\_regular\_9} \\
+Propositions~\ref{prop:t0}–\ref{prop:tge2} ($t=0,1,\ge 2$) & \texttt{GirthSeven.lean} & \leanid{case\_t\_eq\_zero\_g7}, \leanid{case\_t\_eq\_one\_g7}, \leanid{case\_t\_ge\_two\_g7} \\
+Theorem~\ref{thm:girth7} (connected \& unconditional) & \texttt{GirthSeven.lean} & \leanid{no\_connected\_girth\_7\_efficient\_dom}, \leanid{no\_girth\_7\_efficient\_dom} \\
 \bottomrule
 \end{tabularx}
 \end{table}

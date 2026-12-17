@@ -1,8 +1,8 @@
-# Well-ve-Covered Graphs: Resolution of the Girth-Eight Conjecture and Girth-Seven Obstructions
+# Well-ve-Covered Graphs: Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets at Girth Seven
 
 Companion manuscript, **first-principles Lean 4.34.1 + Mathlib formalization**, and standalone benchmark verification suite for:
 
-> **Bernardo Quintero** (Independent Research), *"Resolution of the Girth-Eight Conjecture and Structural Obstructions at Girth Seven for Well-ve-Covered Graphs"* (December 2026), resolving Conjecture 5.5 (`conj:no-girth-eight`) and establishing structural obstructions toward Conjecture 5.6 (`conj:no-girth-seven`) of Y. Büyükçolak and K. Kuenzel, *"Girth Bounds for Well-ve-Covered Graphs"* ([arXiv:2612.08962v1](https://arxiv.org/abs/2612.08962)).
+> **Bernardo Quintero** (Independent Research), *"Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets at Girth Seven for Well-ve-Covered Graphs"* (December 2026), resolving Conjecture 5.5 (`conj:no-girth-eight`) and completely eliminating the efficiently dominable regime of Conjecture 5.6 (`conj:no-girth-seven`) of Y. Büyükçolak and K. Kuenzel, *"Girth Bounds for Well-ve-Covered Graphs"* ([arXiv:2612.08962v1](https://arxiv.org/abs/2612.08962)).
 
 ## Main Results (All Formally Verified in Lean 4)
 
@@ -12,12 +12,10 @@ Companion manuscript, **first-principles Lean 4.34.1 + Mathlib formalization**, 
    - **Improved proper bound (`proper_wellVECovered_girth_le_7`):** Every connected proper well-ve-covered graph with $\delta(G) \ge 2$ has girth $\le 7$, improving the bound of $8$ from Corollary 5.3 of `arXiv:2612.08962v1`.
    - **Unified girth bounds:** `no_wellVECovered_girth_ge_10` ($g \le 9$ for $\delta \ge 2$) and `no_wellVECovered_delta3_girth_ge_8` ($g \le 7$ for $\delta \ge 3$) follow directly from Theorem 1.1 (with the foundational girth-$\ge 8$ efficient-domination and degree-$2$-center lemmas of `arXiv:2612.08962v1` also proved from scratch in `WellVECovered/EfficientDom.lean`).
 
-2. **Theorem 1.3 & Corollary 1.4 — Structural Obstructions at Girth ≥ 7 under Efficient Domination (`WellVECovered/GirthSeven.lean`):**
-   For every finite nonempty well-ve-covered graph $G$ with $\delta(G) \ge 3$ and $g(G) \ge 7$ admitting an efficient dominating set $D$:
-   - **(a) Degree-$3$ center (`exists_deg_three_center_g7`, `no_delta_ge_4_girth_7_efficient_dom`):** $D$ contains a vertex of degree $3$; hence $\delta(G) \ge 4$ is impossible (no connectivity needed).
-   - **(b) Quotient completeness (`quotient_complete_g7`, `quotient_unique_edge_g7`):** When $G$ is connected, between every two distinct blocks $C_d, C_q$ there is a unique edge, so the block quotient graph $G/D$ is complete ($K_{|D|}$).
-   - **(c) $D_3$-density & Moore–Cauchy–Schwarz (`deg_three_density_g7`, `moore_cauchy_schwarz_g7`):** Every vertex in $V(G)\setminus D$ has neighbors in at least two distinct degree-$3$ blocks, and (when $G$ is connected) $|D|^2(|D|-1) \le |V(G)\setminus D|^2$.
-   - **(d) No $\Delta(G) \le 4$ & No Regular Graphs (`no_max_deg_le_4_girth_7_efficient_dom`, `no_regular_girth_7_efficient_dom`):** $\Delta(G) \le 4$ is impossible (no connectivity needed); combined with (a), no finite nonempty $r$-regular well-ve-covered graph ($r \ge 3$) of girth $\ge 7$ admits an efficient dominating set.
+2. **Theorem 1.3 (and Corollary 1.4) — Unconditional Nonexistence of Efficient Dominating Sets at Girth ≥ 7 (`WellVECovered/GirthSeven.lean`):**
+   **No finite nonempty well-ve-covered graph $G$ with $\delta(G) \ge 3$ and $g(G) \ge 7$ admits an efficient dominating set** (`no_girth_7_efficient_dom`, with connected core `no_connected_girth_7_efficient_dom`)—with no upper bound on $\Delta(G)$, no regularity hypothesis, and no connectivity assumption.
+   - **Structural contrast with `arXiv:2612.08962v1` Cor. 3.6 (Corollary 1.4):** At girth $\ge 8$ every well-ve-covered graph ($\delta \ge 1$) *must* admit an efficient dominating set (`exists_efficient_dom`), whereas at girth $\ge 7$ with $\delta \ge 3$ *none* can (`no_girth_7_efficient_dom`). Consequently, Conjecture 5.6 reduces entirely to graphs without efficient dominating sets.
+   - **Intermediate structural results proved en route:** existence of a degree-$3$ center (`exists_deg_three_center_g7`, `no_delta_ge_4_girth_7_efficient_dom`), block-quotient completeness $G/D \cong K_{|D|}$ (`quotient_complete_g7`, `quotient_unique_edge_g7`), $D_3$-density and Moore–Cauchy–Schwarz (`deg_three_density_g7`, `moore_block_identities_g7`, `D3_card_bounds_g7`, `moore_cauchy_schwarz_g7`), impossibility of $\Delta(G) \le 4$ and all $r$-regular graphs (`empty_Aa_star_lower_bound`, `no_max_deg_le_4_girth_7_efficient_dom`, `no_regular_girth_7_efficient_dom`), and complete elimination of $t = |D \setminus D_3| \in \{0, 1, \ge 2\}$ (`case_t_eq_zero_g7` bounding $N\in\{7,8,9,10\}$ and reducing $N=9$ to `no_triangle_free_4_regular_9`, `case_t_eq_one_g7` via `deg4_center_forces_k_ge_11`, and `case_t_ge_two_g7` via AM–GM, fraction-free $1/r$ cancellation, and an exact polynomial identity).
 
 ## Repository Structure
 
@@ -27,8 +25,8 @@ Companion manuscript, **first-principles Lean 4.34.1 + Mathlib formalization**, 
 | `WellVECovered/Defs.lean` | Core graph-theoretic definitions, private-neighbor characterization, short-cycle eliminators (`girth ≥ 4..8`) |
 | `WellVECovered/EfficientDom.lean` | First-principles Lean proofs of efficient domination and degree-$2$-center existence at girth ≥ 8 (`arXiv:2612.08962v1`, Cor. 3.6 & Lemma 3.8) |
 | `WellVECovered/GirthEight.lean` | Complete proof of Theorem 1.1 ($g \ge 8 \iff G \cong C_9$), Conjecture 5.5, $C_9$ well-ve-domination, and Corollary 1.2 |
-| `WellVECovered/GirthSeven.lean` | Complete proof of Theorem 1.3(a)–(d) and Corollary 1.4 (nonexistence of $r$-regular well-ve-covered graphs of girth ≥ 7 with efficient domination for all $r \ge 3$) |
-| `WellVECovered/AxiomAudit.lean` | Compile-time `#guard_msgs in #print axioms` audit over all 21 exported theorems and core definition bridges |
+| `WellVECovered/GirthSeven.lean` | Complete proof of Theorem 1.3 (`no_girth_7_efficient_dom` & `no_connected_girth_7_efficient_dom`) and all intermediate girth-7 structural propositions |
+| `WellVECovered/AxiomAudit.lean` | Compile-time `#guard_msgs in #print axioms` audit over all 22 exported theorems and 2 core definition bridges (24 guarded declarations) |
 | `verify_examples.py` | Zero-dependency Python 3.8+ verifier for $C_9$, $C_8$, Petersen, Heawood, McGee, Coxeter, and static Lean hygiene audit |
 | `.github/workflows/verify.yml` | Continuous integration: `lake build --wfail` + `python3 -O verify_examples.py` |
 

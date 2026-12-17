@@ -3,24 +3,30 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Ring.Abs
 
 /-!
-# Structural Obstructions at Girth ≥ 7 under Efficient Domination
+# Nonexistence of Efficient Dominating Sets at Girth ≥ 7 (δ ≥ 3)
 
-This file proves **Theorem 1.3(a)–(d)** and **Corollary 1.4**, establishing structural
-obstructions toward **Conjecture 5.6** (`conj:no-girth-seven`) of Büyükçolak and Kuenzel
-(arXiv:2612.08962v1, Dec 2026) for finite nonempty well-ve-covered graphs `G` with `δ(G) ≥ 3`,
-`g(G) ≥ 7`, and an efficient dominating set `D`:
+This file proves **Theorem 1.3** (`no_girth_7_efficient_dom`, with connected core
+`no_connected_girth_7_efficient_dom`), completely eliminating the efficiently dominable regime of
+**Conjecture 5.6** (`conj:no-girth-seven`) of Büyükçolak and Kuenzel (arXiv:2612.08962v1, Dec 2026):
+no finite nonempty well-ve-covered graph `G` with `δ(G) ≥ 3` and `g(G) ≥ 7` admits an efficient
+dominating set—with no upper bound on `Δ(G)`, no regularity hypothesis, and no connectivity assumption.
 
-* **(a) `exists_deg_three_center_g7` & `no_delta_ge_4_girth_7_efficient_dom`** (no connectivity needed):
-  `D` must contain a vertex of degree `3`; in particular, `δ(G) ≥ 4` is impossible.
-* **(b) `quotient_complete_g7` & `quotient_unique_edge_g7`** (assuming `G.Connected`):
-  The block quotient graph `G / D` is complete (`K_{|D|}`): between every two distinct blocks
-  `C_d, C_q` there is a unique edge.
-* **(c) `deg_three_density_g7` (no connectivity needed) & `moore_cauchy_schwarz_g7` (assuming `G.Connected`):**
-  Every vertex `a ∈ V \ D` has neighbors in at least `2` degree-3 blocks,
-  and the Moore–Cauchy–Schwarz bound `|D|^2 (|D| - 1) ≤ |V \ D|^2` holds.
-* **(d) `no_max_deg_le_4_girth_7_efficient_dom` & `no_regular_girth_7_efficient_dom`** (no connectivity needed):
-  `Δ(G) ≤ 4` is impossible; combined with (a), no `r`-regular well-ve-covered graph (`r ≥ 3`)
-  of girth `≥ 7` admits an efficient dominating set.
+The proof proceeds through the following intermediate structural propositions:
+* **Proposition 4.2 (`exists_deg_three_center_g7`, `no_delta_ge_4_girth_7_efficient_dom`):**
+  `D` contains a vertex of degree `3`; in particular, `δ(G) ≥ 4` is impossible.
+* **Proposition 4.6 (`quotient_complete_g7`, `quotient_unique_edge_g7`, `deg_three_density_g7`,
+  `moore_block_identities_g7`, `moore_cauchy_schwarz_g7`, `D3_card_bounds_g7`):**
+  Every `a ∈ V \ D` hits at least `2` degree-3 blocks; when `G` is connected, `G / D ≅ K_{|D|}`,
+  `|D_3| ≥ 7`, `2 deg(d) ≤ |D_3|` for `d ∈ D \ D_3`, and the exact Moore sum and
+  Moore–Cauchy–Schwarz bound `|D|^2 (|D| - 1) ≤ |V \ D|^2` hold.
+* **Lemma 4.7 & Proposition 4.8 (`empty_Aa_star_lower_bound`, `no_max_deg_le_4_girth_7_efficient_dom`,
+  `no_regular_girth_7_efficient_dom`):**
+  Empty `A_a^*(z)` forces `|E_z ∩ D_3| ≥ 2(deg(d) - 1)` (hence `deg(z) ≥ 5`), ruling out `Δ(G) ≤ 4`
+  and all `r`-regular graphs (`r ≥ 3`).
+* **Propositions 4.11–4.13 (`deg4_center_forces_k_ge_11`, `no_triangle_free_4_regular_9`,
+  `case_t_eq_zero_g7`, `case_t_eq_one_g7`, `case_t_ge_two_g7`):**
+  Splitting on `t = |D \ D_3| ∈ {0, 1, ≥ 2}` eliminates all connected instances (`no_connected_girth_7_efficient_dom`),
+  and restricting to a connected component drops connectivity (`no_girth_7_efficient_dom`).
 -/
 
 open SimpleGraph Finset
@@ -122,7 +128,7 @@ lemma outside_blocks_distinct_and_nonadj
 
 end Helpers
 
-/-! ### Section 1: Three-Center Exchange and Theorem 2(a) -/
+/-! ### Section 1: Three-Center Exchange and Proposition 4.2 -/
 
 section ThreeCenterExchange
 
@@ -569,7 +575,7 @@ lemma exists_valid_pair_g7 [DecidableRel G.Adj]
       fun h => hex_edge z₁ y hez₁ hfy h.symm,
       fun u v heu hfv huv => (hex_edge u v heu hfv huv).elim⟩
 
-/-- **Main Theorem 2(a):**
+/-- **Proposition 4.2 (Existence of a degree-3 center):**
     Every nonempty efficient dominating set `D` of a well-ve-covered graph with `δ(G) ≥ 3`
     and `g(G) ≥ 7` contains a vertex of degree `3`. -/
 theorem exists_deg_three_center_g7 [DecidableRel G.Adj]
@@ -594,7 +600,7 @@ theorem exists_deg_three_center_g7 [DecidableRel G.Adj]
       hda hdb hab hex hax hfy hby hez hzx hfw hwy hzw hxw hyz hcov
   exact ⟨h, hhD, hdegh⟩
 
-/-- **Corollary (Theorem 2a — no `δ(G) ≥ 4`):**
+/-- **Proposition 4.2 (Corollary — no `δ(G) ≥ 4`):**
     No finite nonempty well-ve-covered graph with `δ(G) ≥ 4` and `g(G) ≥ 7` admits an
     efficient dominating set. -/
 theorem no_delta_ge_4_girth_7_efficient_dom [DecidableRel G.Adj]
@@ -614,7 +620,7 @@ theorem no_delta_ge_4_girth_7_efficient_dom [DecidableRel G.Adj]
 
 end ThreeCenterExchange
 
-/-! ### Section 2: Kill-Set Lemma, No-Gap, and Quotient Completeness (Theorem 2b) -/
+/-! ### Section 2: Kill-Set Lemma, No-Gap, and Quotient Completeness (Proposition 4.6(ii)) -/
 
 section QuotientComplete
 
@@ -1025,7 +1031,7 @@ lemma exists_deg3_Ea_from_Ce_minus_x [DecidableRel G.Adj]
   obtain ⟨w₀', hhw₀', _, hxw₀'⟩ := hcase2 hhD hhd hht hbt
   exact hzx (efficientDom_block_at_most_one_edge hg heff heD hhD hhe.symm hez hex hhu hhw₀' hzu hxw₀').1
 
-/-- **Main Theorem 2(b) — Quotient Completeness (`Q = K_{|D|}`):**
+/-- **Proposition 4.6(ii) — Quotient Completeness (`G / D ≅ K_{|D|}`):**
     In every finite connected well-ve-covered graph `G` with `δ(G) ≥ 3`, `g(G) ≥ 7`, and an
     efficient dominating set `D`, there is a (unique) edge between `C_d` and `C_q` for ALL
     distinct `d, q ∈ D`. -/
@@ -1124,7 +1130,7 @@ theorem quotient_complete_g7 [DecidableRel G.Adj]
   · exact (hdq rfl).elim
   · exact hres
 
-/-- **Theorem 1.3(b) (Existence and uniqueness form):**
+/-- **Proposition 4.6(ii) (Existence and uniqueness form):**
     Under the hypotheses of `quotient_complete_g7`, between every two distinct blocks `C_d` and
     `C_q` (`d, q ∈ D`) there is a **unique** pair `(u, v) ∈ C_d × C_q` with `G.Adj u v`. -/
 theorem quotient_unique_edge_g7 [DecidableRel G.Adj]
@@ -1143,13 +1149,13 @@ theorem quotient_unique_edge_g7 [DecidableRel G.Adj]
 
 end QuotientComplete
 
-/-! ### Section 3: Degree-3 Block Density and Moore–Cauchy–Schwarz Bound (Theorem 2c) -/
+/-! ### Section 3: Degree-3 Block Density and Moore–Cauchy–Schwarz Bound (Proposition 4.6(i),(iii)) -/
 
 section DensityAndMoore
 
 variable {G : SimpleGraph V}
 
-/-- **Main Theorem 2(c)(i) — `D_3`-Density:**
+/-- **Proposition 4.6(i) — `D_3`-Density:**
     Every vertex `a ∈ V \ D` (i.e. `a ∈ C_d` for `d ∈ D`) is adjacent to vertices in at least
     TWO distinct degree-3 blocks `C_{h₁}, C_{h₂}` (`h₁, h₂ ∈ D \ {d}`, `deg(h₁) = deg(h₂) = 3`). -/
 theorem deg_three_density_g7 [DecidableRel G.Adj]
@@ -1168,26 +1174,44 @@ theorem deg_three_density_g7 [DecidableRel G.Adj]
     exists_deg3_Ea_from_Ce_minus_x hg hdeg hwvc heff hdD hh₁D hh₁d.symm hda hh₁t₁ hat₁
   exact ⟨h₁, hh₁D, h₂, hh₂D, hh₁d, hh₂d, hh₂1.symm, hdeg1, hdeg2, ⟨t₁, hh₁t₁, hat₁⟩, ⟨t₂, hh₂t₂, hat₂⟩⟩
 
-/-- **Main Theorem 2(c)(ii) — Moore–Cauchy–Schwarz Inequality:**
-    In every finite connected well-ve-covered graph `G` with `δ(G) ≥ 3`, `g(G) ≥ 7`, and an
-    efficient dominating set `D`, letting `N = |D|` and `M = |V \ D|`, we have
-    `N^2 (N - 1) ≤ M^2`. -/
-theorem moore_cauchy_schwarz_g7 [DecidableRel G.Adj]
+/-- Exact block-degree identities and Moore radius-2 sum bound at girth `≥ 7`:
+    in a connected well-ve-covered graph `G` (`δ ≥ 3`, `g ≥ 7`) with efficient dominating set `D`,
+    letting `W = V \ D`, the blocks `{C_d : d ∈ D}` partition `W`, every block satisfies
+    `∑_{u ∈ C_d} (deg(u) - 1) = |D| - 1`, `|W| = ∑_{d ∈ D} deg(d)`, and
+    `|W| + ∑_{x ∈ W} (deg(x) - 1)^2 ≤ |D| * |W|`. -/
+lemma moore_block_identities_g7 [DecidableRel G.Adj]
     (hconn : G.Connected)
     (hg : (7 : ℕ∞) ≤ G.egirth)
     (hdeg : ∀ v : V, 3 ≤ G.degree v)
     (hwvc : IsWellVECovered G)
     {D : Finset V} (heff : IsEfficientDom G D) :
-    D.card * D.card * (D.card - 1) ≤ (Fintype.card V - D.card) * (Fintype.card V - D.card) := by
+    (D.biUnion (fun d => G.neighborFinset d) = Finset.univ \ D) ∧
+    (Set.PairwiseDisjoint (↑D : Set V) (fun d => G.neighborFinset d)) ∧
+    ((Finset.univ \ D).card = ∑ d ∈ D, G.degree d) ∧
+    (∀ d ∈ D, ∑ u ∈ G.neighborFinset d, (G.degree u - 1) = D.card - 1) ∧
+    ((Finset.univ \ D).card + ∑ x ∈ Finset.univ \ D, (G.degree x - 1) ^ 2 ≤
+      D.card * (Finset.univ \ D).card) := by
   classical
   let W : Finset V := Finset.univ \ D
-  have hWcard : W.card = Fintype.card V - D.card := by
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ D), Finset.card_univ]
-  rw [← hWcard]
   -- Neighbors of u inside W (for u ∈ W, this is N(u) \ {center(u)})
   let N1 (u : V) : Finset V := (G.neighborFinset u).filter (fun x => x ∉ D)
   let N2 (u : V) : Finset V := (N1 u).biUnion (fun x => (N1 x).erase u)
   let B (u : V) : Finset V := insert u (N1 u ∪ N2 u)
+  have hN1_card : ∀ u ∈ W, (N1 u).card = G.degree u - 1 := by
+    intro u hu
+    have huD : u ∉ D := (Finset.mem_sdiff.mp hu).2
+    obtain ⟨d, hdD, hdu_or, huniq⟩ := efficientDom_exists_center heff u
+    have hdu : G.Adj d u := hdu_or.resolve_left (fun h => huD (h ▸ hdD))
+    have hN1_eq : N1 u = (G.neighborFinset u).erase d := by
+      ext x
+      simp only [N1, Finset.mem_filter, Finset.mem_erase, SimpleGraph.mem_neighborFinset]
+      constructor
+      · rintro ⟨hux, hxD⟩
+        exact ⟨fun h => hxD (h ▸ hdD), hux⟩
+      · rintro ⟨hxd, hux⟩
+        refine ⟨hux, fun hxD => hxd (huniq x hxD (Or.inr hux.symm))⟩
+    rw [hN1_eq, Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hdu.symm),
+      SimpleGraph.card_neighborFinset_eq_degree]
   have hBsub : ∀ u ∈ W, B u ⊆ W := by
     intro u hu w hw
     simp only [B, Finset.mem_insert, Finset.mem_union, N1, N2, Finset.mem_biUnion,
@@ -1200,7 +1224,6 @@ theorem moore_cauchy_schwarz_g7 [DecidableRel G.Adj]
   have hBcard : ∀ u ∈ W, (B u).card = 1 + ∑ x ∈ N1 u, (N1 x).card := by
     intro u hu
     have huD : u ∉ D := (Finset.mem_sdiff.mp hu).2
-    -- Disjointness of {u}, N1 u, N2 u
     have hu_n1 : u ∉ N1 u := by
       simp only [N1, Finset.mem_filter, SimpleGraph.mem_neighborFinset]
       exact fun h => G.ne_of_adj h.1 rfl
@@ -1215,7 +1238,6 @@ theorem moore_cauchy_schwarz_g7 [DecidableRel G.Adj]
       have hux := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hx1).1
       have hxw := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp (Finset.mem_erase.mp hwx).2).1
       exact no_cycle3 (hg.trans' (by decide)) hux hxw huw.symm
-    -- Pairwise disjointness of (N1 x).erase u for distinct x ∈ N1 u (no 4-cycle!)
     have hpw_n2 : Set.PairwiseDisjoint (↑(N1 u) : Set V) (fun x => (N1 x).erase u) := by
       intro x₁ hx₁ x₂ hx₂ hne
       change Disjoint _ _
@@ -1346,8 +1368,11 @@ theorem moore_cauchy_schwarz_g7 [DecidableRel G.Adj]
     exact efficientDom_closed_disjoint heff hd₁ hd₂ hne
       (Or.inr ((SimpleGraph.mem_neighborFinset G _ _).mp hu₁))
       (Or.inr ((SimpleGraph.mem_neighborFinset G _ _).mp hu₂)) rfl
+  have hW_sum_deg : W.card = ∑ d ∈ D, G.degree d := by
+    rw [← hWpart, Finset.card_biUnion hDpw]
+    exact Finset.sum_congr rfl fun d _ => SimpleGraph.card_neighborFinset_eq_degree G d
   -- Sum hblock_bound over d ∈ D: M + ∑_{x ∈ W} (N1 x).card^2 ≤ N * M
-  have hsum_sq : W.card + ∑ x ∈ W, (N1 x).card ^ 2 ≤ D.card * W.card := by
+  have hsum_sq_N1 : W.card + ∑ x ∈ W, (N1 x).card ^ 2 ≤ D.card * W.card := by
     have h1 : ∑ d ∈ D, ∑ u ∈ G.neighborFinset d, (1 + ∑ x ∈ N1 u, (N1 x).card) ≤ D.card * W.card := by
       calc ∑ d ∈ D, ∑ u ∈ G.neighborFinset d, (1 + ∑ x ∈ N1 u, (N1 x).card)
           ≤ ∑ _d ∈ D, W.card := Finset.sum_le_sum fun d hdD => hblock_bound d hdD
@@ -1379,102 +1404,131 @@ theorem moore_cauchy_schwarz_g7 [DecidableRel G.Adj]
             rw [hfilt, Finset.sum_const, smul_eq_mul]
         _ = (N1 x).card ^ 2 := (sq _).symm
     omega
-  -- Compute ∑_{x ∈ W} (N1 x).card = N * (N - 1) using Quotient Completeness (Q = K_N)!
-  have hsum_deg : ∑ x ∈ W, (N1 x).card = D.card * (D.card - 1) := by
-    rw [← hWpart, Finset.sum_biUnion hDpw]
-    have hblock_sum : ∀ d ∈ D, ∑ u ∈ G.neighborFinset d, (N1 u).card = D.card - 1 := by
-      intro d hdD
-      -- Map each (u, x) with u ∈ C_d, x ∈ N1 u to the unique center e ∈ D \ {d} of x (bijection!)
-      let E_d : Finset V := (G.neighborFinset d).biUnion N1
-      have hpw_N1 : Set.PairwiseDisjoint (↑(G.neighborFinset d) : Set V) N1 := by
-        intro u₁ hu₁ u₂ hu₂ hne
-        change Disjoint _ _
-        rw [Finset.disjoint_left]
-        intro x hx₁ hx₂
+  have hsum_sq : W.card + ∑ x ∈ W, (G.degree x - 1) ^ 2 ≤ D.card * W.card := by
+    have hcongr : ∑ x ∈ W, (G.degree x - 1) ^ 2 = ∑ x ∈ W, (N1 x).card ^ 2 :=
+      Finset.sum_congr rfl fun x hx => by rw [hN1_card x hx]
+    rw [hcongr]; exact hsum_sq_N1
+  have hblock_sum : ∀ d ∈ D, ∑ u ∈ G.neighborFinset d, (G.degree u - 1) = D.card - 1 := by
+    intro d hdD
+    have hcongr : ∑ u ∈ G.neighborFinset d, (G.degree u - 1) = ∑ u ∈ G.neighborFinset d, (N1 u).card :=
+      Finset.sum_congr rfl fun u hu => by
+        have hdu := (SimpleGraph.mem_neighborFinset G _ _).mp hu
+        have huW : u ∈ W := Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, fun huD => heff.1 d hdD u huD hdu⟩
+        exact (hN1_card u huW).symm
+    rw [hcongr]
+    let E_d : Finset V := (G.neighborFinset d).biUnion N1
+    have hpw_N1 : Set.PairwiseDisjoint (↑(G.neighborFinset d) : Set V) N1 := by
+      intro u₁ hu₁ u₂ hu₂ hne
+      change Disjoint _ _
+      rw [Finset.disjoint_left]
+      intro x hx₁ hx₂
+      have hdu₁ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₁
+      have hdu₂ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₂
+      have hu₁x := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hx₁).1
+      have hxD := (Finset.mem_filter.mp hx₁).2
+      have hu₂x := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hx₂).1
+      exact no_cycle4 (hg.trans' (by decide)) hdu₁ hu₁x hu₂x.symm hdu₂.symm (fun h => hxD (h ▸ hdD)) hne
+    have hcard_Ed : E_d.card = ∑ u ∈ G.neighborFinset d, (N1 u).card := Finset.card_biUnion hpw_N1
+    have hcenter_ex : ∀ x : V, ∃ e : V, x ∈ E_d → e ∈ D.erase d ∧ G.Adj e x := by
+      intro x
+      by_cases hx : x ∈ E_d
+      · rcases Finset.mem_biUnion.mp hx with ⟨u, hu, hxu⟩
+        have hdu := (SimpleGraph.mem_neighborFinset G _ _).mp hu
+        have hux := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hxu).1
+        have hxD := (Finset.mem_filter.mp hxu).2
+        obtain ⟨e, heD, hx_or, _⟩ := efficientDom_exists_center heff x
+        have hex : G.Adj e x := hx_or.resolve_left (fun h => hxD (h ▸ heD))
+        have hed : e ≠ d := fun h => no_cycle3 (hg.trans' (by decide)) hdu hux (h ▸ hex).symm
+        exact ⟨e, fun _ => ⟨Finset.mem_erase.mpr ⟨hed, heD⟩, hex⟩⟩
+      · exact ⟨d, fun h => (hx h).elim⟩
+    choose ctr hctr using hcenter_ex
+    have hbij : Finset.card E_d = Finset.card (D.erase d) := by
+      apply Finset.card_bij (fun x _ => ctr x)
+      · intro x hx; exact (hctr x hx).1
+      · intro x₁ hx₁ x₂ hx₂ heq
+        rcases Finset.mem_biUnion.mp hx₁ with ⟨u₁, hu₁, hxu₁⟩
+        rcases Finset.mem_biUnion.mp hx₂ with ⟨u₂, hu₂, hxu₂⟩
         have hdu₁ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₁
         have hdu₂ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₂
-        have hu₁x := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hx₁).1
-        have hxD := (Finset.mem_filter.mp hx₁).2
-        have hu₂x := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hx₂).1
-        exact no_cycle4 (hg.trans' (by decide)) hdu₁ hu₁x hu₂x.symm hdu₂.symm (fun h => hxD (h ▸ hdD)) hne
-      have hcard_Ed : E_d.card = ∑ u ∈ G.neighborFinset d, (N1 u).card := Finset.card_biUnion hpw_N1
-      -- Bijection between E_d and D.erase d via center(x)
-      have hcenter_ex : ∀ x : V, ∃ e : V, x ∈ E_d → e ∈ D.erase d ∧ G.Adj e x := by
-        intro x
-        by_cases hx : x ∈ E_d
-        · rcases Finset.mem_biUnion.mp hx with ⟨u, hu, hxu⟩
-          have hdu := (SimpleGraph.mem_neighborFinset G _ _).mp hu
-          have hux := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hxu).1
-          have hxD := (Finset.mem_filter.mp hxu).2
-          obtain ⟨e, heD, hx_or, _⟩ := efficientDom_exists_center heff x
-          have hex : G.Adj e x := hx_or.resolve_left (fun h => hxD (h ▸ heD))
-          have hed : e ≠ d := fun h => no_cycle3 (hg.trans' (by decide)) hdu hux (h ▸ hex).symm
-          exact ⟨e, fun _ => ⟨Finset.mem_erase.mpr ⟨hed, heD⟩, hex⟩⟩
-        · exact ⟨d, fun h => (hx h).elim⟩
-      choose ctr hctr using hcenter_ex
-      have hbij : Finset.card E_d = Finset.card (D.erase d) := by
-        apply Finset.card_bij (fun x _ => ctr x)
-        · intro x hx; exact (hctr x hx).1
-        · intro x₁ hx₁ x₂ hx₂ heq
-          rcases Finset.mem_biUnion.mp hx₁ with ⟨u₁, hu₁, hxu₁⟩
-          rcases Finset.mem_biUnion.mp hx₂ with ⟨u₂, hu₂, hxu₂⟩
-          have hdu₁ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₁
-          have hdu₂ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₂
-          have hu₁x₁ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hxu₁).1
-          have hu₂x₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hxu₂).1
-          have ⟨he₁mem, he₁x₁⟩ := hctr x₁ hx₁
-          have ⟨_, he₂x₂⟩ := hctr x₂ hx₂
-          have he₁d := (Finset.mem_erase.mp he₁mem).1
-          have he₁D := (Finset.mem_erase.mp he₁mem).2
-          have he₁x₂ : G.Adj (ctr x₁) x₂ := by rw [heq]; exact he₂x₂
-          exact (efficientDom_block_at_most_one_edge hg heff hdD he₁D he₁d.symm
-            hdu₁ hdu₂ he₁x₁ he₁x₂ hu₁x₁ hu₂x₂).2
-        · intro e he
-          have hed := (Finset.mem_erase.mp he).1
-          have heD := (Finset.mem_erase.mp he).2
-          obtain ⟨u, x, hdu, hex, hux⟩ := quotient_complete_g7 hconn hg hdeg hwvc heff d hdD e heD hed.symm
-          have hxD : x ∉ D := fun h => heff.1 e heD x h hex
-          have hxEd : x ∈ E_d := Finset.mem_biUnion.mpr ⟨u, (SimpleGraph.mem_neighborFinset G _ _).mpr hdu,
-            Finset.mem_filter.mpr ⟨(SimpleGraph.mem_neighborFinset G _ _).mpr hux, hxD⟩⟩
-          refine ⟨x, hxEd, ?_⟩
-          have ⟨hc_mem, hcx⟩ := hctr x hxEd
-          exact heff.2.2 x hxD (ctr x) (Finset.mem_erase.mp hc_mem).2 e heD hcx hex
-      rw [← hcard_Ed, hbij, Finset.card_erase_of_mem hdD]
-    rw [Finset.sum_congr rfl hblock_sum, Finset.sum_const, smul_eq_mul]
-  -- Cauchy–Schwarz directly via 0 ≤ ∑_x ∑_y (f x - f y)^2 = 2 |W| ∑ f^2 - 2 (∑ f)^2
-  have hcs : (∑ x ∈ W, (N1 x).card) ^ 2 ≤ W.card * ∑ x ∈ W, (N1 x).card ^ 2 := by
-    have hnn : (0 : ℤ) ≤ ∑ x ∈ W, ∑ y ∈ W, (((N1 x).card : ℤ) - ((N1 y).card : ℤ)) ^ 2 :=
-      Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => sq_nonneg _
-    have hexpand : ∑ x ∈ W, ∑ y ∈ W, (((N1 x).card : ℤ) - ((N1 y).card : ℤ)) ^ 2 =
-        2 * (W.card : ℤ) * (∑ x ∈ W, ((N1 x).card : ℤ) ^ 2) - 2 * (∑ x ∈ W, ((N1 x).card : ℤ)) ^ 2 := by
-      have hterm : ∀ x y : V, (((N1 x).card : ℤ) - ((N1 y).card : ℤ)) ^ 2 =
-          ((N1 x).card : ℤ) ^ 2 + ((N1 y).card : ℤ) ^ 2 - 2 * ((N1 x).card : ℤ) * ((N1 y).card : ℤ) := by
-        intro x y; ring
-      simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
-      have hmul : ∑ x ∈ W, ∑ y ∈ W, (2 * ((N1 x).card : ℤ) * ((N1 y).card : ℤ)) =
-          2 * (∑ x ∈ W, ((N1 x).card : ℤ)) ^ 2 := by
-        have : ∀ x : V, ∑ y ∈ W, (2 * ((N1 x).card : ℤ) * ((N1 y).card : ℤ)) =
-            (2 * ((N1 x).card : ℤ)) * ∑ y ∈ W, ((N1 y).card : ℤ) := fun x => (Finset.mul_sum _ _ _).symm
-        simp_rw [this, ← Finset.sum_mul, ← Finset.mul_sum]
-        ring
-      rw [hmul, ← Finset.mul_sum]
+        have hu₁x₁ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hxu₁).1
+        have hu₂x₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_filter.mp hxu₂).1
+        have ⟨he₁mem, he₁x₁⟩ := hctr x₁ hx₁
+        have ⟨_, he₂x₂⟩ := hctr x₂ hx₂
+        have he₁d := (Finset.mem_erase.mp he₁mem).1
+        have he₁D := (Finset.mem_erase.mp he₁mem).2
+        have he₁x₂ : G.Adj (ctr x₁) x₂ := by rw [heq]; exact he₂x₂
+        exact (efficientDom_block_at_most_one_edge hg heff hdD he₁D he₁d.symm
+          hdu₁ hdu₂ he₁x₁ he₁x₂ hu₁x₁ hu₂x₂).2
+      · intro e he
+        have hed := (Finset.mem_erase.mp he).1
+        have heD := (Finset.mem_erase.mp he).2
+        obtain ⟨u, x, hdu, hex, hux⟩ := quotient_complete_g7 hconn hg hdeg hwvc heff d hdD e heD hed.symm
+        have hxD : x ∉ D := fun h => heff.1 e heD x h hex
+        have hxEd : x ∈ E_d := Finset.mem_biUnion.mpr ⟨u, (SimpleGraph.mem_neighborFinset G _ _).mpr hdu,
+          Finset.mem_filter.mpr ⟨(SimpleGraph.mem_neighborFinset G _ _).mpr hux, hxD⟩⟩
+        refine ⟨x, hxEd, ?_⟩
+        have ⟨hc_mem, hcx⟩ := hctr x hxEd
+        exact heff.2.2 x hxD (ctr x) (Finset.mem_erase.mp hc_mem).2 e heD hcx hex
+    rw [← hcard_Ed, hbij, Finset.card_erase_of_mem hdD]
+  exact ⟨hWpart, hDpw, hW_sum_deg, hblock_sum, hsum_sq⟩
+
+/-- Elementary Cauchy–Schwarz inequality on a finite set of natural numbers:
+    `(∑ x ∈ s, f x)^2 ≤ s.card * ∑ x ∈ s, (f x)^2`. -/
+lemma finset_sq_sum_le_card_mul_sum_sq {α : Type*} (s : Finset α) (f : α → ℕ) :
+    (∑ x ∈ s, f x) ^ 2 ≤ s.card * ∑ x ∈ s, (f x) ^ 2 := by
+  have hnn : (0 : ℤ) ≤ ∑ x ∈ s, ∑ y ∈ s, ((f x : ℤ) - (f y : ℤ)) ^ 2 :=
+    Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => sq_nonneg _
+  have hexpand : ∑ x ∈ s, ∑ y ∈ s, ((f x : ℤ) - (f y : ℤ)) ^ 2 =
+      2 * (s.card : ℤ) * (∑ x ∈ s, (f x : ℤ) ^ 2) - 2 * (∑ x ∈ s, (f x : ℤ)) ^ 2 := by
+    have hterm : ∀ x y : α, ((f x : ℤ) - (f y : ℤ)) ^ 2 =
+        (f x : ℤ) ^ 2 + (f y : ℤ) ^ 2 - 2 * (f x : ℤ) * (f y : ℤ) := fun x y => by ring
+    simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+    have hmul : ∑ x ∈ s, ∑ y ∈ s, (2 * (f x : ℤ) * (f y : ℤ)) =
+        2 * (∑ x ∈ s, (f x : ℤ)) ^ 2 := by
+      have : ∀ x : α, ∑ y ∈ s, (2 * (f x : ℤ) * (f y : ℤ)) =
+          (2 * (f x : ℤ)) * ∑ y ∈ s, (f y : ℤ) := fun x => (Finset.mul_sum _ _ _).symm
+      simp_rw [this, ← Finset.sum_mul, ← Finset.mul_sum]
       ring
-    have hcs_z : (∑ x ∈ W, ((N1 x).card : ℤ)) ^ 2 ≤ (W.card : ℤ) * ∑ x ∈ W, ((N1 x).card : ℤ) ^ 2 := by
-      linarith
-    exact_mod_cast hcs_z
+    rw [hmul, ← Finset.mul_sum]
+    ring
+  have hcs_z : (∑ x ∈ s, (f x : ℤ)) ^ 2 ≤ (s.card : ℤ) * ∑ x ∈ s, (f x : ℤ) ^ 2 := by linarith
+  exact_mod_cast hcs_z
+
+/-- **Proposition 4.6(iii) — Moore–Cauchy–Schwarz Inequality:**
+    In every finite connected well-ve-covered graph `G` with `δ(G) ≥ 3`, `g(G) ≥ 7`, and an
+    efficient dominating set `D`, letting `N = |D|` and `M = |V \ D|`, we have
+    `N^2 (N - 1) ≤ M^2`. -/
+theorem moore_cauchy_schwarz_g7 [DecidableRel G.Adj]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D) :
+    D.card * D.card * (D.card - 1) ≤ (Fintype.card V - D.card) * (Fintype.card V - D.card) := by
+  classical
+  let W : Finset V := Finset.univ \ D
+  have hWcard : W.card = Fintype.card V - D.card := by
+    rw [Finset.card_sdiff_of_subset (Finset.subset_univ D), Finset.card_univ]
+  rw [← hWcard]
+  obtain ⟨hWpart, hDpw, _, hblock_sum, hsum_sq⟩ := moore_block_identities_g7 hconn hg hdeg hwvc heff
+  have hsum_deg : ∑ x ∈ W, (G.degree x - 1) = D.card * (D.card - 1) := by
+    dsimp only [W]
+    rw [← hWpart, Finset.sum_biUnion hDpw, Finset.sum_congr rfl hblock_sum, Finset.sum_const, smul_eq_mul]
+  have hcs := finset_sq_sum_le_card_mul_sum_sq W (fun x => G.degree x - 1)
   rw [hsum_deg] at hcs
   by_cases hN : D.card ≤ 1
   · have : D.card - 1 = 0 := by omega
     rw [this]; simp
   · have hpos : 0 < D.card - 1 := by omega
-    have hsq_le : ∑ x ∈ W, (N1 x).card ^ 2 ≤ (D.card - 1) * W.card := by
-      have : D.card * W.card = W.card + (D.card - 1) * W.card := by
-        calc D.card * W.card = (1 + (D.card - 1)) * W.card := by congr 1; omega
-          _ = W.card + (D.card - 1) * W.card := by ring
+    have hsq_le : ∑ x ∈ W, (G.degree x - 1) ^ 2 ≤ (D.card - 1) * W.card := by
+      dsimp only [W] at hsum_sq ⊢
+      have : D.card * (Finset.univ \ D).card = (Finset.univ \ D).card + (D.card - 1) * (Finset.univ \ D).card := by
+        calc D.card * (Finset.univ \ D).card = (1 + (D.card - 1)) * (Finset.univ \ D).card := by congr 1; omega
+          _ = (Finset.univ \ D).card + (D.card - 1) * (Finset.univ \ D).card := by ring
       omega
     have hmul : (D.card * (D.card - 1)) ^ 2 ≤ (D.card - 1) * (W.card * W.card) := by
       calc (D.card * (D.card - 1)) ^ 2
-          ≤ W.card * ∑ x ∈ W, (N1 x).card ^ 2 := hcs
+          ≤ W.card * ∑ x ∈ W, (G.degree x - 1) ^ 2 := hcs
         _ ≤ W.card * ((D.card - 1) * W.card) := Nat.mul_le_mul_left _ hsq_le
         _ = (D.card - 1) * (W.card * W.card) := by ring
     have hlhs : (D.card * (D.card - 1)) ^ 2 = (D.card - 1) * (D.card * D.card * (D.card - 1)) := by ring
@@ -1483,7 +1537,7 @@ theorem moore_cauchy_schwarz_g7 [DecidableRel G.Adj]
 
 end DensityAndMoore
 
-/-! ### Section 4: Impossibility of `Δ(G) ≤ 4` and All `r`-Regular Graphs (`r ≥ 3`) (Theorem 2d) -/
+/-! ### Section 4: Impossibility of `Δ(G) ≤ 4` and All `r`-Regular Graphs (`r ≥ 3`) (Proposition 4.8) -/
 
 section MaxDegFour
 
@@ -1771,7 +1825,7 @@ lemma max_deg_le_4_biregular [DecidableRel G.Adj]
     obtain ⟨e, heD, hed, x, hex, hax⟩ := exists_outside_block hg hdeg_lo heff hdD hda
     exact (hpair hdD heD hed.symm hda hex hax).2
 
-/-- **Main Theorem 2(d) — Impossibility of `Δ(G) ≤ 4`:**
+/-- **Proposition 4.8 — Impossibility of `Δ(G) ≤ 4`:**
     No finite nonempty well-ve-covered graph `G` with `3 ≤ δ(G) ≤ Δ(G) ≤ 4` and
     `g(G) ≥ 7` admits an efficient dominating set. -/
 theorem no_max_deg_le_4_girth_7_efficient_dom [DecidableRel G.Adj]
@@ -2182,7 +2236,7 @@ theorem no_max_deg_le_4_girth_7_efficient_dom [DecidableRel G.Adj]
       have := hc1 hcz1
       omega
 
-/-- **Corollary 1.4 (No `r`-regular well-ve-covered graphs for `r ≥ 3` under efficient domination):**
+/-- **Proposition 4.8 (Corollary — No `r`-regular well-ve-covered graphs for `r ≥ 3` under efficient domination):**
     No finite nonempty `r`-regular well-ve-covered graph with `r ≥ 3` and `g(G) ≥ 7`
     admits an efficient dominating set. -/
 theorem no_regular_girth_7_efficient_dom [DecidableRel G.Adj]
@@ -2198,5 +2252,1448 @@ theorem no_regular_girth_7_efficient_dom [DecidableRel G.Adj]
       (fun v => by rw [hreg v]; omega) (fun v => by rw [hreg v]; omega) hwvc heff
 
 end MaxDegFour
+
+/-! ### Section 5: Complete Nonexistence of Efficient Dominating Sets at Girth `≥ 7` (`δ ≥ 3`)
+
+We strengthen Lemma `empty_Az_forces_deg_ge_5` to count degree-3 blocks (`D_3`), combine it with
+the exact Moore sum bound, AM–GM, and a fraction-free polynomial identity, and eliminate every
+finite nonempty well-ve-covered graph with `δ(G) ≥ 3` and `g(G) ≥ 7` admitting an efficient
+dominating set—unconditionally, with no upper bound on `Δ(G)` and no connectivity hypothesis.
+-/
+
+section NoEfficientDomGirthSeven
+
+variable {G : SimpleGraph V}
+
+/-- Strengthened degree-3 block forcing from empty `A_a^*(z)`:
+    if `a ∈ C_d`, `x ∈ C_e` (`a ~ x`), and `z ∈ C_e \ {x}` hits NO degree-3 block in
+    `(E_a \ {e}) ∩ D_3`, then `z` hits at least `2 * (deg(d) - 1)` distinct degree-3 blocks. -/
+lemma empty_Aa_star_lower_bound [DecidableRel G.Adj]
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D)
+    {d e a x z : V}
+    (hdD : d ∈ D) (heD : e ∈ D) (hde : d ≠ e)
+    (hda : G.Adj d a) (hex : G.Adj e x) (hax : G.Adj a x)
+    (hez : G.Adj e z) (hzx : z ≠ x)
+    (hAz_empty : ∀ h ∈ D, G.degree h = 3 → h ≠ d → h ≠ e →
+      (∃ t, G.Adj h t ∧ G.Adj a t) → ∀ u, G.Adj h u → ¬G.Adj z u) :
+    2 * (G.degree d - 1) ≤
+      (D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj z w)).card := by
+  classical
+  let ED3z : Finset V := D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj z w)
+  let Bb (b : V) : Finset V :=
+    D.filter (fun f => G.degree f = 3 ∧ f ≠ d ∧ f ≠ e ∧
+      (∃ y, G.Adj f y ∧ G.Adj b y) ∧ (∃ w, G.Adj f w ∧ G.Adj z w))
+  have hBb_ge2 : ∀ b ∈ (G.neighborFinset d).erase a, 2 ≤ (Bb b).card := by
+    intro b hb
+    have hba : b ≠ a := (Finset.mem_erase.mp hb).1
+    have hdb : G.Adj d b := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hb).2
+    have hstep : ∀ {f y}, f ∈ D → G.degree f = 3 → f ≠ d → G.Adj f y → G.Adj b y → f ∉ Bb b →
+        ∃ h ∈ Bb b, ∃ t u v, G.Adj h t ∧ G.Adj h u ∧ G.Adj h v ∧
+          t ≠ u ∧ t ≠ v ∧ u ≠ v ∧ G.Adj b t ∧ G.Adj z u := by
+      intro f y hfD hdegf hfd hfy hby hfnot
+      have ⟨hef, _⟩ :=
+        outside_blocks_distinct_and_nonadj hg heff hdD heD hfD hde hfd.symm hda hdb hba.symm hex hax hfy hby
+      have hz_no_f : ∀ v, G.Adj f v → ¬G.Adj z v := fun v hfv hzv =>
+        hfnot (Finset.mem_filter.mpr ⟨hfD, hdegf, hfd, hef.symm, ⟨y, hfy, hby⟩, ⟨v, hfv, hzv⟩⟩)
+      obtain ⟨w, hfw, hwy, hzw, hxw, hyz, hcov⟩ :=
+        exists_valid_pair_for_z_unadj hg hdeg hwvc heff hdD heD hfD hde hfd.symm hef
+          hda hdb hba.symm hex hax hfy hby hez hzx hz_no_f
+      obtain ⟨h, hhD, hhd, hhe, _, hdegh, t, u, v, hht, hhu, hhv, htu, htv, huv, hab_t, hzu, _⟩ :=
+        three_center_exchange_g7 hg hdeg hwvc heff hdD heD hfD hde hfd.symm hef
+          hda hdb hba.symm hex hax hfy hby hez hzx hfw hwy hzw hxw hyz hcov
+      have hbt : G.Adj b t := hab_t.resolve_left fun hat =>
+        hAz_empty h hhD hdegh hhd hhe ⟨t, hht, hat⟩ u hhu hzu
+      exact ⟨h, Finset.mem_filter.mpr ⟨hhD, hdegh, hhd, hhe, ⟨t, hht, hbt⟩, ⟨u, hhu, hzu⟩⟩,
+        t, u, v, hht, hhu, hhv, htu, htv, huv, hbt, hzu⟩
+    by_contra hlt
+    push Not at hlt
+    obtain ⟨f₁, hf₁D, f₂, hf₂D, hf₁d, hf₂d, hf12, hdeg1, hdeg2, ⟨y₁, hf₁y₁, hby₁⟩, ⟨y₂, hf₂y₂, hby₂⟩⟩ :=
+      deg_three_density_g7 hg hdeg hwvc heff hdD hdb
+    obtain ⟨f_out, hf_outD, hdeg_out, hf_outd, y_out, hf_outy, hby_out, hf_out_not⟩ :
+        ∃ f ∈ D, G.degree f = 3 ∧ f ≠ d ∧ ∃ y, G.Adj f y ∧ G.Adj b y ∧ f ∉ Bb b := by
+      by_cases h1 : f₁ ∈ Bb b
+      · have h2 : f₂ ∉ Bb b := fun h2 => by
+          have : 2 ≤ (Bb b).card := Finset.one_lt_card.mpr ⟨f₁, h1, f₂, h2, hf12⟩
+          omega
+        exact ⟨f₂, hf₂D, hdeg2, hf₂d, y₂, hf₂y₂, hby₂, h2⟩
+      · exact ⟨f₁, hf₁D, hdeg1, hf₁d, y₁, hf₁y₁, hby₁, h1⟩
+    obtain ⟨f₀, hf₀Bb, t₀, u₀, v₀, hf₀t₀, hf₀u₀, hf₀v₀, htu₀, htv₀, huv₀, hbt₀, hzu₀⟩ :=
+      hstep hf_outD hdeg_out hf_outd hf_outy hby_out hf_out_not
+    have hf₀D := (Finset.mem_filter.mp hf₀Bb).1
+    have hf₀d := (Finset.mem_filter.mp hf₀Bb).2.2.1
+    have hf₀e := (Finset.mem_filter.mp hf₀Bb).2.2.2.1
+    have huniq_f0 : ∀ u v, G.Adj e u → G.Adj f₀ v → G.Adj u v → u = z ∧ v = u₀ :=
+      fun u v heu hfv huv => efficientDom_block_at_most_one_edge hg heff heD hf₀D hf₀e.symm heu hez hfv hf₀u₀ huv hzu₀
+    obtain ⟨h', hh'D, hh'd, hh'e, hh'f0, hdegh', t', u', _, hh't', hh'u', _, _, _, _, hab_t', hzu', _⟩ :=
+      three_center_exchange_g7 hg hdeg hwvc heff hdD heD hf₀D hde hf₀d.symm hf₀e.symm
+        hda hdb hba.symm hex hax hf₀t₀ hbt₀ hez hzx hf₀v₀ htv₀.symm
+        (fun h => huv₀ (huniq_f0 z v₀ hez hf₀v₀ h).2.symm)
+        (fun h => hzx (huniq_f0 x v₀ hex hf₀v₀ h).1.symm)
+        (fun h => htu₀ (huniq_f0 z t₀ hez hf₀t₀ h.symm).2)
+        (fun u v heu hfv huv => Or.inr (Or.inl (huniq_f0 u v heu hfv huv).1))
+    have hbt' : G.Adj b t' := hab_t'.resolve_left fun hat' =>
+      hAz_empty h' hh'D hdegh' hh'd hh'e ⟨t', hh't', hat'⟩ u' hh'u' hzu'
+    have hh'Bb : h' ∈ Bb b :=
+      Finset.mem_filter.mpr ⟨hh'D, hdegh', hh'd, hh'e, ⟨t', hh't', hbt'⟩, ⟨u', hh'u', hzu'⟩⟩
+    have h2 : 2 ≤ (Bb b).card := Finset.one_lt_card.mpr ⟨f₀, hf₀Bb, h', hh'Bb, hh'f0.symm⟩
+    omega
+  let Bunion : Finset V := ((G.neighborFinset d).erase a).biUnion Bb
+  have hpw_Bb : Set.PairwiseDisjoint (↑((G.neighborFinset d).erase a) : Set V) Bb := by
+    intro b₁ hb₁ b₂ hb₂ hne
+    change Disjoint _ _
+    rw [Finset.disjoint_left]
+    intro f hf₁ hf₂
+    have hdb₁ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hb₁).2
+    have hdb₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hb₂).2
+    have hfD := (Finset.mem_filter.mp hf₁).1
+    have hfd := (Finset.mem_filter.mp hf₁).2.2.1
+    obtain ⟨y₁, hfy₁, hb₁y₁⟩ := (Finset.mem_filter.mp hf₁).2.2.2.2.1
+    obtain ⟨y₂, hfy₂, hb₂y₂⟩ := (Finset.mem_filter.mp hf₂).2.2.2.2.1
+    exact hne (efficientDom_block_at_most_one_edge hg heff hdD hfD hfd.symm hdb₁ hdb₂ hfy₁ hfy₂ hb₁y₁ hb₂y₂).1
+  have hBunion_sub : Bunion ⊆ ED3z := by
+    intro f hf
+    rcases Finset.mem_biUnion.mp hf with ⟨_, _, hfBb⟩
+    have hp := Finset.mem_filter.mp hfBb
+    exact Finset.mem_filter.mpr ⟨hp.1, hp.2.1, hp.2.2.2.2.2⟩
+  have hCd_rem : ((G.neighborFinset d).erase a).card = G.degree d - 1 := by
+    rw [Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hda),
+      SimpleGraph.card_neighborFinset_eq_degree]
+  calc 2 * (G.degree d - 1)
+      = 2 * ((G.neighborFinset d).erase a).card := by rw [hCd_rem]
+    _ = ∑ _b ∈ (G.neighborFinset d).erase a, 2 := by rw [Finset.sum_const, smul_eq_mul]; ring
+    _ ≤ ∑ b ∈ (G.neighborFinset d).erase a, (Bb b).card := Finset.sum_le_sum hBb_ge2
+    _ = Bunion.card := (Finset.card_biUnion hpw_Bb).symm
+    _ ≤ ED3z.card := Finset.card_le_card hBunion_sub
+
+/-- Every block vertex `u ∈ C_d` hits at least 2 distinct degree-3 blocks. -/
+lemma card_ED3_ge_two [DecidableRel G.Adj]
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D)
+    {d u : V} (hdD : d ∈ D) (hdu : G.Adj d u) :
+    2 ≤ (D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj u w)).card := by
+  obtain ⟨h₁, hh₁D, h₂, hh₂D, _, _, h12, hd1, hd2, ht1, ht2⟩ :=
+    deg_three_density_g7 hg hdeg hwvc heff hdD hdu
+  exact Finset.one_lt_card.mpr ⟨h₁, Finset.mem_filter.mpr ⟨hh₁D, hd1, ht1⟩,
+    h₂, Finset.mem_filter.mpr ⟨hh₂D, hd2, ht2⟩, h12⟩
+
+/-- Across any block `C_d`, the sets of hit degree-3 blocks partition `D_3 \ {d}`. -/
+lemma sum_ED3_block_g7 [DecidableRel G.Adj]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D)
+    {d : V} (hdD : d ∈ D) :
+    ∑ u ∈ G.neighborFinset d,
+        (D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj u w)).card =
+      ((D.filter (fun h => G.degree h = 3)).erase d).card := by
+  classical
+  let ED3 (u : V) : Finset V := D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj u w)
+  have hpw : Set.PairwiseDisjoint (↑(G.neighborFinset d) : Set V) ED3 := by
+    intro u₁ hu₁ u₂ hu₂ hne
+    change Disjoint _ _
+    rw [Finset.disjoint_left]
+    intro h hh₁ hh₂
+    have hdu₁ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₁
+    have hdu₂ := (SimpleGraph.mem_neighborFinset G _ _).mp hu₂
+    have hhD := (Finset.mem_filter.mp hh₁).1
+    obtain ⟨w₁, hhw₁, hu₁w₁⟩ := (Finset.mem_filter.mp hh₁).2.2
+    obtain ⟨w₂, hhw₂, hu₂w₂⟩ := (Finset.mem_filter.mp hh₂).2.2
+    have hhd : h ≠ d := fun heq => by
+      subst heq
+      exact efficientDom_block_indep (hg.trans' (by decide)) heff hdu₁ hhw₁ hu₁w₁
+    exact hne (efficientDom_block_at_most_one_edge hg heff hdD hhD hhd.symm hdu₁ hdu₂ hhw₁ hhw₂ hu₁w₁ hu₂w₂).1
+  have hunion : (G.neighborFinset d).biUnion ED3 = (D.filter (fun h => G.degree h = 3)).erase d := by
+    ext h
+    simp only [Finset.mem_biUnion, SimpleGraph.mem_neighborFinset, Finset.mem_erase,
+      Finset.mem_filter, ED3]
+    constructor
+    · rintro ⟨u, hdu, hhD, hdegh, w, hhw, huw⟩
+      have hhd : h ≠ d := fun heq => by
+        subst heq
+        exact efficientDom_block_indep (hg.trans' (by decide)) heff hdu hhw huw
+      exact ⟨hhd, hhD, hdegh⟩
+    · rintro ⟨hhd, hhD, hdegh⟩
+      obtain ⟨u, w, hdu, hhw, huw⟩ := quotient_complete_g7 hconn hg hdeg hwvc heff d hdD h hhD hhd.symm
+      exact ⟨u, hdu, hhD, hdegh, w, hhw, huw⟩
+  rw [← Finset.card_biUnion hpw, hunion]
+
+/-- Partition cardinality by a predicate on a `Finset`. -/
+lemma finset_card_filter_split {α : Type*} (s : Finset α) (p : α → Prop) [DecidablePred p] :
+    (s.filter p).card + (s.filter (fun x => ¬p x)).card = s.card := by
+  have h := Finset.sum_filter_add_sum_filter_not s p (fun _ => (1 : ℕ))
+  simpa using h
+
+/-- Lower bound `|D_3| ≥ 7` and upper bound `2 * deg(d) ≤ |D_3|` for every `d ∈ D \ D_3`. -/
+lemma D3_card_bounds_g7 [DecidableRel G.Adj]
+    [Nonempty V]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D) :
+    7 ≤ (D.filter (fun h => G.degree h = 3)).card ∧
+    (∀ d ∈ D, G.degree d ≠ 3 → 2 * G.degree d ≤ (D.filter (fun h => G.degree h = 3)).card) := by
+  classical
+  let D3 : Finset V := D.filter (fun h => G.degree h = 3)
+  let ED3 (u : V) : Finset V := D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj u w)
+  constructor
+  · obtain ⟨v₀⟩ := ‹Nonempty V›
+    obtain ⟨d₀, hd₀D, _, _⟩ := efficientDom_exists_center heff v₀
+    obtain ⟨h₀, hh₀D, hdeg0⟩ := exists_deg_three_center_g7 hg hdeg hwvc heff ⟨d₀, hd₀D⟩
+    have hsum := sum_ED3_block_g7 hconn hg hdeg hwvc heff hh₀D
+    have hge : 6 ≤ ∑ u ∈ G.neighborFinset h₀, (ED3 u).card := by
+      calc 6 = ∑ _u ∈ G.neighborFinset h₀, 2 := by
+            rw [Finset.sum_const, smul_eq_mul, SimpleGraph.card_neighborFinset_eq_degree, hdeg0]
+        _ ≤ ∑ u ∈ G.neighborFinset h₀, (ED3 u).card :=
+            Finset.sum_le_sum fun u hu => card_ED3_ge_two hg hdeg hwvc heff hh₀D
+              ((SimpleGraph.mem_neighborFinset G _ _).mp hu)
+    have hh₀_in : h₀ ∈ D3 := Finset.mem_filter.mpr ⟨hh₀D, hdeg0⟩
+    have her : (D3.erase h₀).card = D3.card - 1 := Finset.card_erase_of_mem hh₀_in
+    dsimp only [D3, ED3] at *
+    omega
+  · intro d hdD hdegd
+    have hsum := sum_ED3_block_g7 hconn hg hdeg hwvc heff hdD
+    have hd_not : d ∉ D3 := fun h => hdegd (Finset.mem_filter.mp h).2
+    have her : (D3.erase d).card = D3.card := by rw [Finset.erase_eq_of_notMem hd_not]
+    have hge : 2 * G.degree d ≤ ∑ u ∈ G.neighborFinset d, (ED3 u).card := by
+      calc 2 * G.degree d = ∑ _u ∈ G.neighborFinset d, 2 := by
+            rw [Finset.sum_const, smul_eq_mul, SimpleGraph.card_neighborFinset_eq_degree]; ring
+        _ ≤ ∑ u ∈ G.neighborFinset d, (ED3 u).card :=
+            Finset.sum_le_sum fun u hu => card_ED3_ge_two hg hdeg hwvc heff hdD
+              ((SimpleGraph.mem_neighborFinset G _ _).mp hu)
+    dsimp only [D3, ED3] at *
+    omega
+
+/-- **Lemma B:** If `D` contains any center of degree `≥ 4`, then `|D_3| ≥ 11`. -/
+lemma deg4_center_forces_k_ge_11 [DecidableRel G.Adj]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D)
+    {d : V} (hdD : d ∈ D) (hdegd : G.degree d ≠ 3) :
+    11 ≤ (D.filter (fun h => G.degree h = 3)).card := by
+  classical
+  let D3 : Finset V := D.filter (fun h => G.degree h = 3)
+  let ED3 (u : V) : Finset V := D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj u w)
+  have hdegd4 : 4 ≤ G.degree d := by have := hdeg d; omega
+  by_contra hlt
+  push Not at hlt
+  have hsum_d := sum_ED3_block_g7 hconn hg hdeg hwvc heff hdD
+  have hd_not : d ∉ D3 := fun h => hdegd (Finset.mem_filter.mp h).2
+  rw [Finset.erase_eq_of_notMem hd_not] at hsum_d
+  -- By pigeonhole, some a ∈ C_d has |ED3 a| ≤ 2 (hence = 2), since 3 * deg(d) ≥ 12 > 10 ≥ |D_3|!
+  have hex_a : ∃ a ∈ G.neighborFinset d, (ED3 a).card ≤ 2 := by
+    by_contra hall
+    push Not at hall
+    have hge : 3 * G.degree d ≤ ∑ u ∈ G.neighborFinset d, (ED3 u).card := by
+      calc 3 * G.degree d = ∑ _u ∈ G.neighborFinset d, 3 := by
+            rw [Finset.sum_const, smul_eq_mul, SimpleGraph.card_neighborFinset_eq_degree]; ring
+        _ ≤ ∑ u ∈ G.neighborFinset d, (ED3 u).card := Finset.sum_le_sum fun u hu => hall u hu
+    dsimp only [D3, ED3] at *
+    omega
+  obtain ⟨a, ha_mem, ha_le2⟩ := hex_a
+  have hda : G.Adj d a := (SimpleGraph.mem_neighborFinset G _ _).mp ha_mem
+  have ha_ge2 : 2 ≤ (ED3 a).card := card_ED3_ge_two hg hdeg hwvc heff hdD hda
+  have ha_eq2 : (ED3 a).card = 2 := by omega
+  obtain ⟨e, he_in⟩ := Finset.card_pos.mp (by omega : 0 < (ED3 a).card)
+  have heD : e ∈ D := (Finset.mem_filter.mp he_in).1
+  have hdege : G.degree e = 3 := (Finset.mem_filter.mp he_in).2.1
+  obtain ⟨x, hex, hax⟩ := (Finset.mem_filter.mp he_in).2.2
+  have hde : d ≠ e := fun h => hdegd (h ▸ hdege)
+  -- |(ED3 a).erase e| = 1, while |(N(e).erase x)| = 2, so some z ∈ C_e \ {x} has A_a^*(z) = ∅!
+  have hZcard : ((G.neighborFinset e).erase x).card = 2 := by
+    rw [Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hex),
+      SimpleGraph.card_neighborFinset_eq_degree, hdege]
+  obtain ⟨z₁, z₂, hz12, hZeq⟩ := Finset.card_eq_two.mp hZcard
+  have hz₁m : z₁ ∈ (G.neighborFinset e).erase x := by rw [hZeq]; simp
+  have hz₂m : z₂ ∈ (G.neighborFinset e).erase x := by rw [hZeq]; simp
+  have hz₁x : z₁ ≠ x := (Finset.mem_erase.mp hz₁m).1
+  have hez₁ : G.Adj e z₁ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hz₁m).2
+  have hz₂x : z₂ ≠ x := (Finset.mem_erase.mp hz₂m).1
+  have hez₂ : G.Adj e z₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hz₂m).2
+  have hrem1 : ((ED3 a).erase e).card = 1 := by rw [Finset.card_erase_of_mem he_in, ha_eq2]
+  obtain ⟨e₂, he2_eq⟩ := Finset.card_eq_one.mp hrem1
+  have hex_empty : ∃ z, G.Adj e z ∧ z ≠ x ∧
+      (∀ h ∈ D, G.degree h = 3 → h ≠ d → h ≠ e → (∃ t, G.Adj h t ∧ G.Adj a t) → ∀ u, G.Adj h u → ¬G.Adj z u) := by
+    by_cases h1 : ∀ h ∈ D, G.degree h = 3 → h ≠ d → h ≠ e → (∃ t, G.Adj h t ∧ G.Adj a t) → ∀ u, G.Adj h u → ¬G.Adj z₁ u
+    · exact ⟨z₁, hez₁, hz₁x, h1⟩
+    · refine ⟨z₂, hez₂, hz₂x, ?_⟩
+      push Not at h1
+      obtain ⟨h₁, hh₁D, hdegh1, _, hh₁e, ht1, u₁, hh₁u₁, hz₁u₁⟩ := h1
+      have hh₁_eq : h₁ = e₂ := by
+        have hm : h₁ ∈ (ED3 a).erase e := Finset.mem_erase.mpr ⟨hh₁e, Finset.mem_filter.mpr ⟨hh₁D, hdegh1, ht1⟩⟩
+        rw [he2_eq, Finset.mem_singleton] at hm; exact hm
+      subst h₁
+      intro h hhD hdegh _ hhe ht u hhu hz₂u
+      have hh_eq : h = e₂ := by
+        have hm : h ∈ (ED3 a).erase e := Finset.mem_erase.mpr ⟨hhe, Finset.mem_filter.mpr ⟨hhD, hdegh, ht⟩⟩
+        rw [he2_eq, Finset.mem_singleton] at hm; exact hm
+      subst h
+      exact hz12 (efficientDom_block_at_most_one_edge hg heff heD hhD hhe.symm hez₁ hez₂ hh₁u₁ hhu hz₁u₁ hz₂u).1
+  obtain ⟨z₀, hez₀, hz₀x, hAz0⟩ := hex_empty
+  have hz₀_ge6 : 6 ≤ (ED3 z₀).card := by
+    have := empty_Aa_star_lower_bound hg hdeg hwvc heff hdD heD hde hda hex hax hez₀ hz₀x hAz0
+    dsimp only [ED3] at *; omega
+  -- Sum |ED3 u| over the 3 vertices of C_e: ≥ 6 + 2 + 2 = 10, yet equals |D_3| - 1!
+  have hsum_e := sum_ED3_block_g7 hconn hg hdeg hwvc heff heD
+  have he_in_D3 : e ∈ D3 := Finset.mem_filter.mpr ⟨heD, hdege⟩
+  have her_e : (D3.erase e).card = D3.card - 1 := Finset.card_erase_of_mem he_in_D3
+  have hz₀_in : z₀ ∈ G.neighborFinset e := (SimpleGraph.mem_neighborFinset G _ _).mpr hez₀
+  have hsum_split : ∑ u ∈ G.neighborFinset e, (ED3 u).card =
+      (ED3 z₀).card + ∑ u ∈ (G.neighborFinset e).erase z₀, (ED3 u).card :=
+    (Finset.add_sum_erase (G.neighborFinset e) (fun u => (ED3 u).card) hz₀_in).symm
+  have hrem_ge4 : 4 ≤ ∑ u ∈ (G.neighborFinset e).erase z₀, (ED3 u).card := by
+    calc 4 = ∑ _u ∈ (G.neighborFinset e).erase z₀, 2 := by
+          rw [Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem hz₀_in,
+            SimpleGraph.card_neighborFinset_eq_degree, hdege]
+      _ ≤ ∑ u ∈ (G.neighborFinset e).erase z₀, (ED3 u).card :=
+          Finset.sum_le_sum fun u hu => card_ED3_ge_two hg hdeg hwvc heff heD
+            ((SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hu).2)
+  dsimp only [D3, ED3] at *
+  omega
+
+/-- **Lemma 4.10:** No `4`-regular triangle-free induced subgraph on `9` vertices exists
+    (for any triangle-free simple graph `G`). -/
+lemma no_triangle_free_4_regular_9 [DecidableRel G.Adj]
+    (htri : ∀ a b c : V, G.Adj a b → G.Adj b c → ¬G.Adj a c)
+    {S : Finset V} (hScard : S.card = 9)
+    (hreg : ∀ v ∈ S, (G.neighborFinset v ∩ S).card = 4) : False := by
+  classical
+  obtain ⟨v₀, hv₀S⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
+  let I : Finset V := G.neighborFinset v₀ ∩ S
+  let R : Finset V := S \ insert v₀ I
+  have hIcard : I.card = 4 := hreg v₀ hv₀S
+  have hv₀_not_I : v₀ ∉ I := fun h => G.loopless.irrefl v₀ ((SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp h).1)
+  have hins_sub : insert v₀ I ⊆ S := Finset.insert_subset_iff.mpr ⟨hv₀S, Finset.inter_subset_right⟩
+  have hRcard : R.card = 4 := by
+    rw [Finset.card_sdiff_of_subset hins_sub, Finset.card_insert_of_notMem hv₀_not_I, hScard, hIcard]
+  have hIsub : I ⊆ S := Finset.inter_subset_right
+  have hRsub : R ⊆ S := Finset.sdiff_subset
+  -- Every u ∈ I has 3 neighbors in R (since I is independent by triangle-freeness, and u ~ v₀)
+  have hu_R : ∀ u ∈ I, (G.neighborFinset u ∩ R).card = 3 := by
+    intro u huI
+    have hv₀u : G.Adj v₀ u := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp huI).1
+    have huS : u ∈ S := (Finset.mem_inter.mp huI).2
+    have hsplit : G.neighborFinset u ∩ S = insert v₀ (G.neighborFinset u ∩ R) := by
+      ext w
+      simp only [Finset.mem_inter, Finset.mem_insert, SimpleGraph.mem_neighborFinset, R, Finset.mem_sdiff]
+      constructor
+      · rintro ⟨huw, hwS⟩
+        by_cases hwv : w = v₀
+        · exact Or.inl hwv
+        · right
+          refine ⟨huw, hwS, ?_⟩
+          intro hwi
+          rcases hwi with rfl | hwI
+          · exact hwv rfl
+          · exact htri v₀ u w hv₀u huw ((SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp hwI).1)
+      · rintro (rfl | ⟨huw, hwS, _⟩)
+        · exact ⟨hv₀u.symm, hv₀S⟩
+        · exact ⟨huw, hwS⟩
+    have hv₀_not : v₀ ∉ G.neighborFinset u ∩ R := fun h => by
+      have := (Finset.mem_sdiff.mp (Finset.mem_inter.mp h).2).2
+      exact this (Finset.mem_insert_self v₀ I)
+    have h4 := hreg u huS
+    rw [hsplit, Finset.card_insert_of_notMem hv₀_not] at h4
+    omega
+  -- Double count edges between I and R: ∑_{r ∈ R} |N(r) ∩ I| = ∑_{u ∈ I} |N(u) ∩ R| = 12
+  have hIR_sum : ∑ r ∈ R, (G.neighborFinset r ∩ I).card = 12 := by
+    have hswap : ∑ r ∈ R, (G.neighborFinset r ∩ I).card = ∑ u ∈ I, (G.neighborFinset u ∩ R).card := by
+      have h1 : ∀ r ∈ R, (G.neighborFinset r ∩ I).card = ∑ u ∈ I, if G.Adj r u then 1 else 0 := fun r _ => by
+        rw [← Finset.card_filter]; congr 1; ext u
+        simp only [Finset.mem_inter, Finset.mem_filter, SimpleGraph.mem_neighborFinset]; tauto
+      have h2 : ∀ u ∈ I, (G.neighborFinset u ∩ R).card = ∑ r ∈ R, if G.Adj r u then 1 else 0 := fun u _ => by
+        rw [← Finset.card_filter]; congr 1; ext r
+        simp only [Finset.mem_inter, Finset.mem_filter, SimpleGraph.mem_neighborFinset]
+        exact ⟨fun ⟨h1, h2⟩ => ⟨h2, h1.symm⟩, fun ⟨h1, h2⟩ => ⟨h2.symm, h1⟩⟩
+      rw [Finset.sum_congr rfl h1, Finset.sum_comm, Finset.sum_congr rfl h2]
+    rw [hswap, Finset.sum_congr rfl hu_R, Finset.sum_const, smul_eq_mul, hIcard]
+  -- Every r ∈ R has (N(r) ∩ I) ⊔ (N(r) ∩ R) = N(r) ∩ S (since r is not adjacent to v₀)
+  have hr_split : ∀ r ∈ R, (G.neighborFinset r ∩ I).card + (G.neighborFinset r ∩ R).card = 4 := by
+    intro r hrR
+    have hrS : r ∈ S := hRsub hrR
+    have hr_not_ins : r ∉ insert v₀ I := (Finset.mem_sdiff.mp hrR).2
+    have hrv₀ : ¬G.Adj r v₀ := fun h => hr_not_ins (Finset.mem_insert_of_mem
+      (Finset.mem_inter.mpr ⟨(SimpleGraph.mem_neighborFinset G _ _).mpr h.symm, hrS⟩))
+    have hdisj : Disjoint (G.neighborFinset r ∩ I) (G.neighborFinset r ∩ R) := by
+      rw [Finset.disjoint_left]
+      intro w hw1 hw2
+      exact (Finset.mem_sdiff.mp (Finset.mem_inter.mp hw2).2).2 (Finset.mem_insert_of_mem (Finset.mem_inter.mp hw1).2)
+    have hunion : (G.neighborFinset r ∩ I) ∪ (G.neighborFinset r ∩ R) = G.neighborFinset r ∩ S := by
+      ext w
+      simp only [Finset.mem_union, Finset.mem_inter, SimpleGraph.mem_neighborFinset, R, Finset.mem_sdiff]
+      constructor
+      · rintro (⟨hrw, hwI⟩ | ⟨hrw, hwS, _⟩)
+        · exact ⟨hrw, hIsub hwI⟩
+        · exact ⟨hrw, hwS⟩
+      · rintro ⟨hrw, hwS⟩
+        by_cases hwI : w ∈ I
+        · exact Or.inl ⟨hrw, hwI⟩
+        · right
+          refine ⟨hrw, hwS, fun hwi => ?_⟩
+          rcases Finset.mem_insert.mp hwi with rfl | h'
+          · exact hrv₀ hrw
+          · exact hwI h'
+    rw [← Finset.card_union_of_disjoint hdisj, hunion, hreg r hrS]
+  -- Hence ∑_{r ∈ R} |N(r) ∩ R| = 16 - 12 = 4, so there is an edge r₁ ~ r₂ inside R!
+  have hRR_sum : ∑ r ∈ R, (G.neighborFinset r ∩ R).card = 4 := by
+    have htot : ∑ r ∈ R, ((G.neighborFinset r ∩ I).card + (G.neighborFinset r ∩ R).card) = 16 := by
+      rw [Finset.sum_congr rfl hr_split, Finset.sum_const, smul_eq_mul, hRcard]
+    rw [Finset.sum_add_distrib, hIR_sum] at htot
+    omega
+  have hex_r1 : ∃ r₁ ∈ R, 0 < (G.neighborFinset r₁ ∩ R).card := by
+    by_contra h0
+    push Not at h0
+    have : ∑ r ∈ R, (G.neighborFinset r ∩ R).card = 0 :=
+      Finset.sum_eq_zero fun r hr => Nat.eq_zero_of_le_zero (h0 r hr)
+    omega
+  obtain ⟨r₁, hr₁R, hr₁pos⟩ := hex_r1
+  obtain ⟨r₂, hr₂mem⟩ := Finset.card_pos.mp hr₁pos
+  have hr₁r₂ : G.Adj r₁ r₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp hr₂mem).1
+  have hr₂R : r₂ ∈ R := (Finset.mem_inter.mp hr₂mem).2
+  have hne12 : r₁ ≠ r₂ := G.ne_of_adj hr₁r₂
+  -- Show |N(r₁) ∩ R| + |N(r₂) ∩ R| ≤ 3!
+  have hsum12_le3 : (G.neighborFinset r₁ ∩ R).card + (G.neighborFinset r₂ ∩ R).card ≤ 3 := by
+    by_contra hgt
+    push Not at hgt
+    have hsplit_R : ∑ r ∈ R, (G.neighborFinset r ∩ R).card =
+        (G.neighborFinset r₁ ∩ R).card + (G.neighborFinset r₂ ∩ R).card +
+        ∑ r ∈ (R.erase r₁).erase r₂, (G.neighborFinset r ∩ R).card := by
+      have h1 := (Finset.add_sum_erase R (fun r => (G.neighborFinset r ∩ R).card) hr₁R).symm
+      have hr₂_in : r₂ ∈ R.erase r₁ := Finset.mem_erase.mpr ⟨hne12.symm, hr₂R⟩
+      have h2 := (Finset.add_sum_erase (R.erase r₁) (fun r => (G.neighborFinset r ∩ R).card) hr₂_in).symm
+      omega
+    have hrem0 : ∑ r ∈ (R.erase r₁).erase r₂, (G.neighborFinset r ∩ R).card = 0 := by omega
+    have hall0 : ∀ r ∈ (R.erase r₁).erase r₂, (G.neighborFinset r ∩ R).card = 0 :=
+      fun r hr => (Finset.sum_eq_zero_iff.mp hrem0) r hr
+    have hsub1 : G.neighborFinset r₁ ∩ R ⊆ {r₂} := by
+      intro w hw
+      have hr₁w := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp hw).1
+      have hwR := (Finset.mem_inter.mp hw).2
+      rw [Finset.mem_singleton]
+      by_contra hwr2
+      have hwr1 : w ≠ r₁ := (G.ne_of_adj hr₁w).symm
+      have hw_rem : w ∈ (R.erase r₁).erase r₂ := Finset.mem_erase.mpr ⟨hwr2, Finset.mem_erase.mpr ⟨hwr1, hwR⟩⟩
+      have hpos : 0 < (G.neighborFinset w ∩ R).card := Finset.card_pos.mpr
+        ⟨r₁, Finset.mem_inter.mpr ⟨(SimpleGraph.mem_neighborFinset G _ _).mpr hr₁w.symm, hr₁R⟩⟩
+      have := hall0 w hw_rem; omega
+    have hsub2 : G.neighborFinset r₂ ∩ R ⊆ {r₁} := by
+      intro w hw
+      have hr₂w := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp hw).1
+      have hwR := (Finset.mem_inter.mp hw).2
+      rw [Finset.mem_singleton]
+      by_contra hwr1
+      have hwr2 : w ≠ r₂ := (G.ne_of_adj hr₂w).symm
+      have hw_rem : w ∈ (R.erase r₁).erase r₂ := Finset.mem_erase.mpr ⟨hwr2, Finset.mem_erase.mpr ⟨hwr1, hwR⟩⟩
+      have hpos : 0 < (G.neighborFinset w ∩ R).card := Finset.card_pos.mpr
+        ⟨r₂, Finset.mem_inter.mpr ⟨(SimpleGraph.mem_neighborFinset G _ _).mpr hr₂w.symm, hr₂R⟩⟩
+      have := hall0 w hw_rem; omega
+    have c1 : (G.neighborFinset r₁ ∩ R).card ≤ 1 := Finset.card_le_card hsub1
+    have c2 : (G.neighborFinset r₂ ∩ R).card ≤ 1 := Finset.card_le_card hsub2
+    omega
+  -- Hence |N(r₁) ∩ I| + |N(r₂) ∩ I| ≥ 5 > 4 = |I|, forcing a common neighbor u ∈ I (triangle!)
+  have h1 := hr_split r₁ hr₁R
+  have h2 := hr_split r₂ hr₂R
+  have hdisj_I : Disjoint (G.neighborFinset r₁ ∩ I) (G.neighborFinset r₂ ∩ I) := by
+    rw [Finset.disjoint_left]
+    intro u hu1 hu2
+    exact htri r₁ r₂ u hr₁r₂
+      ((SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp hu2).1)
+      ((SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_inter.mp hu1).1)
+  have hle_I : ((G.neighborFinset r₁ ∩ I) ∪ (G.neighborFinset r₂ ∩ I)).card ≤ I.card :=
+    Finset.card_le_card (Finset.union_subset Finset.inter_subset_right Finset.inter_subset_right)
+  rw [Finset.card_union_of_disjoint hdisj_I, hIcard] at hle_I
+  omega
+
+/-- **Case `t = 0` (`D_3 = D`):** All centers in `D` have degree `3` is impossible. -/
+lemma case_t_eq_zero_g7 [DecidableRel G.Adj]
+    [Nonempty V]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D)
+    (hall3 : ∀ d ∈ D, G.degree d = 3) : False := by
+  classical
+  obtain ⟨hWpart, hDpw, hW_sum_deg, hblock_sum, hsum_sq⟩ := moore_block_identities_g7 hconn hg hdeg hwvc heff
+  let W : Finset V := Finset.univ \ D
+  have hD3_eq : D.filter (fun h => G.degree h = 3) = D :=
+    Finset.filter_true_of_mem hall3
+  have hN_ge7 : 7 ≤ D.card := by
+    have := (D3_card_bounds_g7 hconn hg hdeg hwvc heff).1
+    rwa [hD3_eq] at this
+  have hWcard : W.card = 3 * D.card := by
+    dsimp only [W]
+    rw [hW_sum_deg, Finset.sum_congr rfl hall3, Finset.sum_const, smul_eq_mul]; ring
+  have hN_le10 : D.card ≤ 10 := by
+    have hmcs := moore_cauchy_schwarz_g7 hconn hg hdeg hwvc heff
+    have hW_eq : Fintype.card V - D.card = W.card := by
+      dsimp only [W]; rw [Finset.card_sdiff_of_subset (Finset.subset_univ D), Finset.card_univ]
+    rw [hW_eq, hWcard] at hmcs
+    have hmul : D.card * D.card * (D.card - 1) ≤ D.card * D.card * 9 := by
+      have : 3 * D.card * (3 * D.card) = D.card * D.card * 9 := by ring
+      omega
+    have hpos : 0 < D.card * D.card := by positivity
+    have hle9 := Nat.le_of_mul_le_mul_left hmul hpos
+    omega
+  -- Helper: if N ≤ 8, then Δ(G) ≤ 4, contradicting no_max_deg_le_4_girth_7_efficient_dom!
+  have hN_ne_78 : ¬(D.card ≤ 8) := by
+    intro hle8
+    refine no_max_deg_le_4_girth_7_efficient_dom hg hdeg ?_ hwvc heff
+    intro v
+    by_cases hvD : v ∈ D
+    · have := hall3 v hvD; omega
+    · obtain ⟨d, hdD, hdv_or, _⟩ := efficientDom_exists_center heff v
+      have hdv : G.Adj d v := hdv_or.resolve_left (fun h => hvD (h ▸ hdD))
+      have hdv_mem : v ∈ G.neighborFinset d := (SimpleGraph.mem_neighborFinset G _ _).mpr hdv
+      have hsum := hblock_sum d hdD
+      have hsplit : ∑ u ∈ G.neighborFinset d, (G.degree u - 1) =
+          (G.degree v - 1) + ∑ u ∈ (G.neighborFinset d).erase v, (G.degree u - 1) :=
+        (Finset.add_sum_erase (G.neighborFinset d) (fun u => G.degree u - 1) hdv_mem).symm
+      have hrem : 4 ≤ ∑ u ∈ (G.neighborFinset d).erase v, (G.degree u - 1) := by
+        calc 4 = ∑ _u ∈ (G.neighborFinset d).erase v, 2 := by
+              rw [Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem hdv_mem,
+                SimpleGraph.card_neighborFinset_eq_degree, hall3 d hdD]
+          _ ≤ ∑ u ∈ (G.neighborFinset d).erase v, (G.degree u - 1) :=
+              Finset.sum_le_sum fun u _ => by have := hdeg u; omega
+      omega
+  -- Helper: if N = 10, exact Moore sum fails because some vertex has degree ≥ 5!
+  have hN_ne_10 : D.card ≠ 10 := by
+    intro hN10
+    have hex5 : ∃ v : V, 5 ≤ G.degree v := by
+      by_contra hall4
+      push Not at hall4
+      exact no_max_deg_le_4_girth_7_efficient_dom hg hdeg (fun v => by have := hall4 v; omega) hwvc heff
+    obtain ⟨v₀, hv₀5⟩ := hex5
+    have hv₀D : v₀ ∉ D := fun h => by have := hall3 v₀ h; omega
+    obtain ⟨d₀, hd₀D, hdv₀_or, _⟩ := efficientDom_exists_center heff v₀
+    have hdv₀ : G.Adj d₀ v₀ := hdv₀_or.resolve_left (fun h => hv₀D (h ▸ hd₀D))
+    -- Every block d ∈ D has Q_d ≥ 27, and d₀ has Q_{d₀} ≥ 28!
+    have hQd_ge27 : ∀ d ∈ D, 27 ≤ ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 := by
+      intro d hdD
+      have hcs := finset_sq_sum_le_card_mul_sum_sq (G.neighborFinset d) (fun u => G.degree u - 1)
+      rw [hblock_sum d hdD, SimpleGraph.card_neighborFinset_eq_degree, hall3 d hdD, hN10] at hcs
+      omega
+    have hQd0_ge28 : 28 ≤ ∑ u ∈ G.neighborFinset d₀, (G.degree u - 1) ^ 2 := by
+      have hrem2 : ((G.neighborFinset d₀).erase v₀).card = 2 := by
+        rw [Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hdv₀),
+          SimpleGraph.card_neighborFinset_eq_degree, hall3 d₀ hd₀D]
+      obtain ⟨u₁, u₂, hu12, hreq⟩ := Finset.card_eq_two.mp hrem2
+      have hv₀m : v₀ ∈ G.neighborFinset d₀ := (SimpleGraph.mem_neighborFinset G _ _).mpr hdv₀
+      have hsum1 := (Finset.add_sum_erase (G.neighborFinset d₀) (fun u => G.degree u - 1) hv₀m).symm
+      have hsum2 := (Finset.add_sum_erase (G.neighborFinset d₀) (fun u => (G.degree u - 1) ^ 2) hv₀m).symm
+      rw [hreq, Finset.sum_pair hu12] at hsum1 hsum2
+      rw [hblock_sum d₀ hd₀D, hN10] at hsum1
+      set x0 : ℕ := G.degree v₀ - 1
+      set x1 : ℕ := G.degree u₁ - 1
+      set x2 : ℕ := G.degree u₂ - 1
+      have hx0 : 4 ≤ x0 := by omega
+      have hsum_z : (x0 : ℤ) + (x1 : ℤ) + (x2 : ℤ) = 9 := by omega
+      have hsq_z : 28 ≤ (x0 : ℤ) ^ 2 + (x1 : ℤ) ^ 2 + (x2 : ℤ) ^ 2 := by
+        nlinarith [sq_nonneg ((x1 : ℤ) - (x2 : ℤ)), sq_nonneg ((x0 : ℤ) - 4)]
+      have hsq_n : 28 ≤ x0 ^ 2 + x1 ^ 2 + x2 ^ 2 := by exact_mod_cast hsq_z
+      omega
+    have hsum_split : ∑ x ∈ W, (G.degree x - 1) ^ 2 =
+        (∑ u ∈ G.neighborFinset d₀, (G.degree u - 1) ^ 2) +
+        ∑ d ∈ D.erase d₀, ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 := by
+      dsimp only [W]
+      rw [← hWpart, Finset.sum_biUnion hDpw]
+      exact (Finset.add_sum_erase D (fun d => ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2) hd₀D).symm
+    have hrest : 9 * 27 ≤ ∑ d ∈ D.erase d₀, ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 := by
+      calc 9 * 27 = ∑ _d ∈ D.erase d₀, 27 := by
+            rw [Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem hd₀D, hN10]
+        _ ≤ ∑ d ∈ D.erase d₀, ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 :=
+            Finset.sum_le_sum fun d hd => hQd_ge27 d (Finset.mem_erase.mp hd).2
+    dsimp only [W] at hWcard hsum_sq hsum_split
+    rw [hWcard, hN10] at hsum_sq
+    omega
+  -- Therefore N = 9!
+  have hN9 : D.card = 9 := by omega
+  -- Key N=9 lemma: if a ∈ C_d has deg(a) = 3 and a ~ x ∈ C_e (d ≠ e), then deg(x) = 3 AND C_e has a vertex of degree 5!
+  have hdeg3_edge : ∀ {d e a x}, d ∈ D → e ∈ D → d ≠ e → G.Adj d a → G.Adj e x → G.Adj a x →
+      G.degree a = 3 → G.degree x = 3 ∧ ∃ z, G.Adj e z ∧ G.degree z = 5 := by
+    intro d e a x hdD heD hde hda hex hax hdega
+    -- Since deg(a) = 3, |E_a| = 2, so |(E_a \ {e})| = 1, while |C_e \ {x}| = 2 -> some z ∈ C_e \ {x} has A_a^*(z) = ∅!
+    let Ea_rem : Finset V := D.filter (fun h => h ≠ d ∧ h ≠ e ∧ ∃ t, G.Adj h t ∧ G.Adj a t)
+    have hEa_le1 : Ea_rem.card ≤ 1 := by
+      have hpick : ∀ h : V, ∃ t : V, h ∈ Ea_rem → G.Adj h t ∧ G.Adj a t := by
+        intro h
+        by_cases hh : h ∈ Ea_rem
+        · obtain ⟨t, hht, hat⟩ := (Finset.mem_filter.mp hh).2.2.2; exact ⟨t, fun _ => ⟨hht, hat⟩⟩
+        · exact ⟨a, fun h' => (hh h').elim⟩
+      choose tf htf using hpick
+      have hinj : Set.InjOn tf Ea_rem := fun h₁ hh₁ h₂ hh₂ heq => by
+        by_contra hne
+        exact efficientDom_closed_disjoint heff (Finset.mem_filter.mp hh₁).1 (Finset.mem_filter.mp hh₂).1 hne
+          (Or.inr (htf h₁ hh₁).1) (Or.inr (htf h₂ hh₂).1) heq
+      have hsub : Ea_rem.image tf ⊆ ((G.neighborFinset a).erase d).erase x := by
+        intro t ht
+        rcases Finset.mem_image.mp ht with ⟨h, hh, rfl⟩
+        have hhD := (Finset.mem_filter.mp hh).1
+        have hhd := (Finset.mem_filter.mp hh).2.1
+        have hhe := (Finset.mem_filter.mp hh).2.2.1
+        refine Finset.mem_erase.mpr ⟨?_, Finset.mem_erase.mpr ⟨?_, (SimpleGraph.mem_neighborFinset G _ _).mpr (htf h hh).2⟩⟩
+        · exact efficientDom_closed_disjoint heff hhD heD hhe (Or.inr (htf h hh).1) (Or.inr hex)
+        · exact efficientDom_closed_disjoint heff hhD hdD hhd (Or.inr (htf h hh).1) (Or.inl rfl)
+      have hle := Finset.card_le_card hsub
+      have hdm : d ∈ G.neighborFinset a := (SimpleGraph.mem_neighborFinset G _ _).mpr hda.symm
+      have hxm : x ∈ (G.neighborFinset a).erase d := Finset.mem_erase.mpr
+        ⟨efficientDom_closed_disjoint heff heD hdD hde.symm (Or.inr hex) (Or.inl rfl),
+         (SimpleGraph.mem_neighborFinset G _ _).mpr hax⟩
+      rw [Finset.card_image_of_injOn hinj, Finset.card_erase_of_mem hxm, Finset.card_erase_of_mem hdm,
+        SimpleGraph.card_neighborFinset_eq_degree, hdega] at hle
+      exact hle
+    have hZ2 : ((G.neighborFinset e).erase x).card = 2 := by
+      rw [Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hex),
+        SimpleGraph.card_neighborFinset_eq_degree, hall3 e heD]
+    obtain ⟨z₁, z₂, hz12, hZeq⟩ := Finset.card_eq_two.mp hZ2
+    have hz₁m : z₁ ∈ (G.neighborFinset e).erase x := by rw [hZeq]; simp
+    have hz₂m : z₂ ∈ (G.neighborFinset e).erase x := by rw [hZeq]; simp
+    have hz₁x : z₁ ≠ x := (Finset.mem_erase.mp hz₁m).1
+    have hez₁ : G.Adj e z₁ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hz₁m).2
+    have hz₂x : z₂ ≠ x := (Finset.mem_erase.mp hz₂m).1
+    have hez₂ : G.Adj e z₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hz₂m).2
+    have hex_z : ∃ z, G.Adj e z ∧ z ≠ x ∧ 5 ≤ G.degree z := by
+      by_cases h1 : ∀ h ∈ D, h ≠ d → h ≠ e → (∃ t, G.Adj h t ∧ G.Adj a t) → ∀ u, G.Adj h u → ¬G.Adj z₁ u
+      · exact ⟨z₁, hez₁, hz₁x, empty_Az_forces_deg_ge_5 hg hdeg hwvc heff hdD heD hde hda hex hax hez₁ hz₁x h1⟩
+      · refine ⟨z₂, hez₂, hz₂x, empty_Az_forces_deg_ge_5 hg hdeg hwvc heff hdD heD hde hda hex hax hez₂ hz₂x ?_⟩
+        push Not at h1
+        obtain ⟨h₁, hh₁D, hh₁d, hh₁e, ht1, u₁, hh₁u₁, hz₁u₁⟩ := h1
+        have hh₁m : h₁ ∈ Ea_rem := Finset.mem_filter.mpr ⟨hh₁D, hh₁d, hh₁e, ht1⟩
+        intro h hhD hhd hhe ht u hhu hz₂u
+        have hhm : h ∈ Ea_rem := Finset.mem_filter.mpr ⟨hhD, hhd, hhe, ht⟩
+        have hh_eq : h = h₁ := by
+          by_contra hne
+          have := Finset.one_lt_card.mpr ⟨h₁, hh₁m, h, hhm, fun h' => hne h'.symm⟩
+          omega
+        subst hh_eq
+        exact hz12 (efficientDom_block_at_most_one_edge hg heff heD hh₁D hh₁e.symm hez₁ hez₂ hh₁u₁ hhu hz₁u₁ hz₂u).1
+    obtain ⟨z, hez, hzx, hdegz5⟩ := hex_z
+    -- Now in C_e = {x, z, z'}, (deg(x)-1) + (deg(z)-1) + (deg(z')-1) = 8 with deg(z)-1 ≥ 4 and others ≥ 2!
+    have hrem1 : (((G.neighborFinset e).erase x).erase z).card = 1 := by
+      have hxm : x ∈ G.neighborFinset e := (SimpleGraph.mem_neighborFinset G _ _).mpr hex
+      have hzm : z ∈ (G.neighborFinset e).erase x := Finset.mem_erase.mpr ⟨hzx, (SimpleGraph.mem_neighborFinset G _ _).mpr hez⟩
+      rw [Finset.card_erase_of_mem hzm, Finset.card_erase_of_mem hxm,
+        SimpleGraph.card_neighborFinset_eq_degree, hall3 e heD]
+    obtain ⟨z', hz'eq⟩ := Finset.card_eq_one.mp hrem1
+    have hxm : x ∈ G.neighborFinset e := (SimpleGraph.mem_neighborFinset G _ _).mpr hex
+    have hzm : z ∈ (G.neighborFinset e).erase x := Finset.mem_erase.mpr ⟨hzx, (SimpleGraph.mem_neighborFinset G _ _).mpr hez⟩
+    have hsum := hblock_sum e heD
+    rw [hN9] at hsum
+    have hs1 := (Finset.add_sum_erase (G.neighborFinset e) (fun u => G.degree u - 1) hxm).symm
+    have hs2 := (Finset.add_sum_erase ((G.neighborFinset e).erase x) (fun u => G.degree u - 1) hzm).symm
+    rw [hz'eq, Finset.sum_singleton] at hs2
+    have := hdeg x; have := hdeg z'
+    exact ⟨by omega, z, hez, by omega⟩
+  -- Every block C_d (d ∈ D) has a UNIQUE vertex of degree 5 (and two vertices of degree 3)!
+  have hblock_deg5 : ∀ d ∈ D, ∃ v ∈ G.neighborFinset d, G.degree v = 5 ∧
+      ∀ u ∈ G.neighborFinset d, u ≠ v → G.degree u = 3 := by
+    intro d hdD
+    -- First, C_d has at least one vertex a of degree 3 (else sum (deg-1) ≥ 9 > 8)
+    have hex3 : ∃ a ∈ G.neighborFinset d, G.degree a = 3 := by
+      by_contra hall4
+      push Not at hall4
+      have hge : 9 ≤ ∑ u ∈ G.neighborFinset d, (G.degree u - 1) := by
+        calc 9 = ∑ _u ∈ G.neighborFinset d, 3 := by
+              rw [Finset.sum_const, smul_eq_mul, SimpleGraph.card_neighborFinset_eq_degree, hall3 d hdD]
+          _ ≤ ∑ u ∈ G.neighborFinset d, (G.degree u - 1) :=
+              Finset.sum_le_sum fun u hu => by have := hdeg u; have := hall4 u hu; omega
+      have := hblock_sum d hdD; omega
+    obtain ⟨a, ham, hdega⟩ := hex3
+    have hda : G.Adj d a := (SimpleGraph.mem_neighborFinset G _ _).mp ham
+    obtain ⟨e, heD, hed, x, hex, hax⟩ := exists_outside_block hg hdeg heff hdD hda
+    have hdegx : G.degree x = 3 := (hdeg3_edge hdD heD hed.symm hda hex hax hdega).1
+    obtain ⟨v, hdv, hdegv⟩ := (hdeg3_edge heD hdD hed hex hda hax.symm hdegx).2
+    have hvm : v ∈ G.neighborFinset d := (SimpleGraph.mem_neighborFinset G _ _).mpr hdv
+    refine ⟨v, hvm, hdegv, fun u hum huv => ?_⟩
+    have hsum := hblock_sum d hdD
+    rw [hN9] at hsum
+    have hs1 := (Finset.add_sum_erase (G.neighborFinset d) (fun w => G.degree w - 1) hvm).symm
+    have hum' : u ∈ (G.neighborFinset d).erase v := Finset.mem_erase.mpr ⟨huv, hum⟩
+    have hs2 := (Finset.add_sum_erase ((G.neighborFinset d).erase v) (fun w => G.degree w - 1) hum').symm
+    have hrem1 : (((G.neighborFinset d).erase v).erase u).card = 1 := by
+      rw [Finset.card_erase_of_mem hum', Finset.card_erase_of_mem hvm,
+        SimpleGraph.card_neighborFinset_eq_degree, hall3 d hdD]
+    obtain ⟨w, hweq⟩ := Finset.card_eq_one.mp hrem1
+    rw [hweq, Finset.sum_singleton] at hs2
+    have := hdeg u; have := hdeg w
+    omega
+  -- Let V5 = {v ∈ W : deg(v) = 5}; show |V5| = 9 and G[V5] is 4-regular (triangle-free -> contradiction!)
+  let V5 : Finset V := W.filter (fun v => G.degree v = 5)
+  have hV5_card : V5.card = 9 := by
+    have h1 : V5 = D.biUnion (fun d => (G.neighborFinset d).filter (fun v => G.degree v = 5)) := by
+      dsimp only [V5, W]
+      rw [← hWpart, Finset.filter_biUnion]
+    have hpw5 : Set.PairwiseDisjoint (↑D : Set V) (fun d => (G.neighborFinset d).filter (fun v => G.degree v = 5)) := by
+      intro d₁ hd₁ d₂ hd₂ hne
+      exact Disjoint.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _) (hDpw hd₁ hd₂ hne)
+    rw [h1, Finset.card_biUnion hpw5]
+    have hfilt1 : ∀ d ∈ D, ((G.neighborFinset d).filter (fun v => G.degree v = 5)).card = 1 := by
+      intro d hdD
+      obtain ⟨v, hvm, hdegv, hrest⟩ := hblock_deg5 d hdD
+      have heq : (G.neighborFinset d).filter (fun u => G.degree u = 5) = {v} := by
+        ext u; simp only [Finset.mem_filter, Finset.mem_singleton]
+        constructor
+        · rintro ⟨hum, hdegu⟩
+          by_contra huv
+          have := hrest u hum huv; omega
+        · rintro rfl; exact ⟨hvm, hdegv⟩
+      rw [heq, Finset.card_singleton]
+    rw [Finset.sum_congr rfl hfilt1, Finset.sum_const, smul_eq_mul, mul_one, hN9]
+  have hV5_reg : ∀ v ∈ V5, (G.neighborFinset v ∩ V5).card = 4 := by
+    intro v hv5
+    have hvW : v ∈ W := (Finset.mem_filter.mp hv5).1
+    have hdegv : G.degree v = 5 := (Finset.mem_filter.mp hv5).2
+    have hvD : v ∉ D := (Finset.mem_sdiff.mp hvW).2
+    obtain ⟨d, hdD, hdv_or, huniq⟩ := efficientDom_exists_center heff v
+    have hdv : G.Adj d v := hdv_or.resolve_left (fun h => hvD (h ▸ hdD))
+    have heq : G.neighborFinset v ∩ V5 = (G.neighborFinset v).erase d := by
+      ext u
+      simp only [Finset.mem_inter, Finset.mem_erase, SimpleGraph.mem_neighborFinset, V5, Finset.mem_filter, W,
+        Finset.mem_sdiff, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨hvu, huD, _⟩
+        exact ⟨fun h => huD (h ▸ hdD), hvu⟩
+      · rintro ⟨hud, hvu⟩
+        have huD : u ∉ D := fun huD => hud (huniq u huD (Or.inr hvu.symm))
+        refine ⟨hvu, huD, ?_⟩
+        obtain ⟨e, heD, heu_or, _⟩ := efficientDom_exists_center heff u
+        have heu : G.Adj e u := heu_or.resolve_left (fun h => huD (h ▸ heD))
+        have hed : e ≠ d := fun h => efficientDom_block_indep (hg.trans' (by decide)) heff hdv (h ▸ heu) hvu
+        obtain ⟨v_e, hv_e_m, hdeg_ve, hrest_e⟩ := hblock_deg5 e heD
+        by_cases huv_e : u = v_e
+        · exact huv_e ▸ hdeg_ve
+        · exfalso
+          have hdegu3 : G.degree u = 3 := hrest_e u ((SimpleGraph.mem_neighborFinset G _ _).mpr heu) huv_e
+          have hdegv3 : G.degree v = 3 := (hdeg3_edge heD hdD hed heu hdv hvu.symm hdegu3).1
+          omega
+    rw [heq, Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hdv.symm),
+      SimpleGraph.card_neighborFinset_eq_degree, hdegv]
+  exact no_triangle_free_4_regular_9
+    (fun _ _ _ hab hbc hac => no_cycle3 (hg.trans' (by decide)) hab hbc hac.symm)
+    hV5_card hV5_reg
+
+/-- **Case `t = 1`:** Exactly one center in `D` has degree `≠ 3` is impossible. -/
+lemma case_t_eq_one_g7 [DecidableRel G.Adj]
+    [Nonempty V]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D)
+    (ht1 : (D.filter (fun d => G.degree d ≠ 3)).card = 1) : False := by
+  classical
+  let D3 : Finset V := D.filter (fun h => G.degree h = 3)
+  let D4 : Finset V := D.filter (fun h => G.degree h ≠ 3)
+  have ht1' : D4.card = 1 := ht1
+  obtain ⟨d₀, hD4_eq⟩ := Finset.card_eq_one.mp ht1'
+  have hd₀_in : d₀ ∈ D4 := by rw [hD4_eq]; simp
+  have hd₀D : d₀ ∈ D := (Finset.mem_filter.mp hd₀_in).1
+  have hdegd₀ : G.degree d₀ ≠ 3 := (Finset.mem_filter.mp hd₀_in).2
+  have hk11 : 11 ≤ D3.card := deg4_center_forces_k_ge_11 hconn hg hdeg hwvc heff hd₀D hdegd₀
+  have h2r : 2 * G.degree d₀ ≤ D3.card := (D3_card_bounds_g7 hconn hg hdeg hwvc heff).2 d₀ hd₀D hdegd₀
+  obtain ⟨hWpart, hDpw, hW_sum_deg, hblock_sum, hsum_sq⟩ := moore_block_identities_g7 hconn hg hdeg hwvc heff
+  let W : Finset V := Finset.univ \ D
+  have hD_part : D3.card + D4.card = D.card := finset_card_filter_split D (fun h => G.degree h = 3)
+  have hN_eq : D.card = D3.card + 1 := by omega
+  have hD3_eq : D3 = D.erase d₀ := by
+    ext x; simp only [D3, Finset.mem_filter, Finset.mem_erase]
+    constructor
+    · rintro ⟨hxD, h3⟩; exact ⟨fun h => hdegd₀ (h ▸ h3), hxD⟩
+    · rintro ⟨hxd, hxD⟩
+      refine ⟨hxD, ?_⟩
+      by_contra hne3
+      have hx4 : x ∈ D4 := Finset.mem_filter.mpr ⟨hxD, hne3⟩
+      rw [hD4_eq, Finset.mem_singleton] at hx4
+      exact hxd hx4
+  have hM_eq : W.card = 3 * D3.card + G.degree d₀ := by
+    dsimp only [W]
+    rw [hW_sum_deg, ← Finset.add_sum_erase D (fun d => G.degree d) hd₀D, ← hD3_eq]
+    have hsum3 : ∑ d ∈ D3, G.degree d = 3 * D3.card := by
+      rw [Finset.sum_congr rfl (fun d hd => (Finset.mem_filter.mp hd).2), Finset.sum_const, smul_eq_mul]; ring
+    omega
+  -- Exact Moore on D3: 3 * (D.card - 1) * W.card ≥ D3.card * (D.card - 1)^2
+  have hQd_ge : ∀ d ∈ D3, (D.card - 1) ^ 2 ≤ 3 * ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 := by
+    intro d hd3
+    have hdD : d ∈ D := (Finset.mem_filter.mp hd3).1
+    have hdeg3 : G.degree d = 3 := (Finset.mem_filter.mp hd3).2
+    have hcs := finset_sq_sum_le_card_mul_sum_sq (G.neighborFinset d) (fun u => G.degree u - 1)
+    rw [hblock_sum d hdD, SimpleGraph.card_neighborFinset_eq_degree, hdeg3] at hcs
+    exact hcs
+  have hsum_D3 : D3.card * (D.card - 1) ^ 2 ≤ 3 * ∑ x ∈ W, (G.degree x - 1) ^ 2 := by
+    calc D3.card * (D.card - 1) ^ 2
+        = ∑ _d ∈ D3, (D.card - 1) ^ 2 := by rw [Finset.sum_const, smul_eq_mul]
+      _ ≤ ∑ d ∈ D3, 3 * ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 := Finset.sum_le_sum hQd_ge
+      _ = 3 * ∑ d ∈ D3, ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 := (Finset.mul_sum _ _ _).symm
+      _ ≤ 3 * ∑ d ∈ D, ∑ u ∈ G.neighborFinset d, (G.degree u - 1) ^ 2 :=
+          Nat.mul_le_mul_left 3 (Finset.sum_le_sum_of_subset (Finset.filter_subset _ _))
+      _ = 3 * ∑ x ∈ W, (G.degree x - 1) ^ 2 := by
+          dsimp only [W]; rw [← hWpart, Finset.sum_biUnion hDpw]
+  have hsq_ub : ∑ x ∈ W, (G.degree x - 1) ^ 2 ≤ (D.card - 1) * W.card := by
+    dsimp only [W] at hsum_sq ⊢
+    have hN1 : 1 ≤ D.card := by omega
+    have : D.card * W.card = W.card + (D.card - 1) * W.card := by
+      calc D.card * W.card = (1 + (D.card - 1)) * W.card := by congr 1; omega
+        _ = W.card + (D.card - 1) * W.card := by ring
+    dsimp only [W] at this; omega
+  have hcomb : D3.card * (D.card - 1) ^ 2 ≤ 3 * ((D.card - 1) * W.card) :=
+    hsum_D3.trans (Nat.mul_le_mul_left 3 hsq_ub)
+  have hNsub : D.card - 1 = D3.card := by omega
+  rw [hNsub] at hcomb
+  nlinarith
+
+/-- Pure integer helper (Step B of `case_t_ge_two_g7`): eliminates `1/r` without division. -/
+lemma cancel_r_inv_g7 {r k t N s q sumE : ℤ}
+    (hr4 : 4 ≤ r) (h2rk : 2 * r ≤ k) (h2s : 2 * s ≤ k * t)
+    (hpair : (2 * r - 2) * (s - r) ≤ (k + 2 * r - 4) * (t - 1) + (2 * r - 4) * sumE)
+    (hamgm : 4 * sumE ≤ q)
+    (hcs : (N - 1) ^ 2 ≤ r * q) :
+    4 * (N - 1) ^ 2 * (s - r - t + 1) ≤ ((N - 1) ^ 2 + 4 * k * t - 8 * s) * q := by
+  have hstep1 : 4 * (r - 1) * (s - r) ≤ 2 * (k + 2 * r - 4) * (t - 1) + (r - 2) * q := by
+    have : 2 * (2 * r - 4) * sumE = (r - 2) * (4 * sumE) := by ring
+    have hmul : (r - 2) * (4 * sumE) ≤ (r - 2) * q := mul_le_mul_of_nonneg_left hamgm (by linarith)
+    linarith
+  have hstep2 : 4 * (r - 2) * (s - r - t + 1) ≤ (r - 2) * q + (2 * k * t - 4 * s) := by
+    have hrew : 4 * (r - 1) * (s - r) - 2 * (k + 2 * r - 4) * (t - 1) =
+        4 * (r - 2) * (s - r - t + 1) + (2 * k - 4 * r) - (2 * k * t - 4 * s) := by ring
+    linarith
+  have hD_nn : 0 ≤ (2 * k * t - 4 * s) * (N - 1) ^ 2 := mul_nonneg (by linarith) (sq_nonneg (N - 1))
+  have hcancel : 0 ≤ (2 * (r - 2) - r) * ((2 * k * t - 4 * s) * (N - 1) ^ 2) :=
+    mul_nonneg (by linarith) hD_nn
+  have hmul1 : r * (N - 1) ^ 2 * (4 * (r - 2) * (s - r - t + 1)) ≤
+      r * (N - 1) ^ 2 * ((r - 2) * q + (2 * k * t - 4 * s)) :=
+    mul_le_mul_of_nonneg_left hstep2 (mul_nonneg (by linarith) (sq_nonneg (N - 1)))
+  have hmul2 : 2 * (r - 2) * (2 * k * t - 4 * s) * (N - 1) ^ 2 ≤
+      2 * (r - 2) * (2 * k * t - 4 * s) * (r * q) :=
+    mul_le_mul_of_nonneg_left hcs (mul_nonneg (by linarith) (by linarith))
+  have hprod : r * (r - 2) * (4 * (N - 1) ^ 2 * (s - r - t + 1)) ≤
+      r * (r - 2) * (((N - 1) ^ 2 + 4 * k * t - 8 * s) * q) := by
+    linarith
+  have hr_pos : 0 < r * (r - 2) := mul_pos (by linarith) (by linarith)
+  exact le_of_mul_le_mul_left hprod hr_pos
+
+/-- Pure integer helper (Step C of `case_t_ge_two_g7`): exact Master Polynomial contradiction
+    for all `k ≥ 11`, `t ≥ 2` up to infinity. -/
+lemma master_poly_contradiction_g7 {k t s sumQ : ℤ}
+    (hk : 11 ≤ k) (ht : 2 ≤ t) (h2s : 2 * s ≤ k * t) (hsumQ_nn : 0 ≤ sumQ)
+    (hlb : 4 * (k + t - 1) ^ 2 * ((t - 1) * (s - t)) ≤
+      ((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * sumQ)
+    (hub : 3 * sumQ + k * (k + t - 1) ^ 2 ≤ 3 * ((k + t - 1) * (3 * k + s))) : False := by
+  set Qbig : ℤ := 3 * s - k * (k + t - 10)
+  have hNpos : 0 < k + t - 1 := by linarith
+  have hQ_ub : 3 * sumQ ≤ (k + t - 1) * Qbig := by
+    have heq : 3 * ((k + t - 1) * (3 * k + s)) - k * (k + t - 1) ^ 2 = (k + t - 1) * Qbig := by
+      dsimp only [Qbig]; ring
+    linarith
+  have hQbig_nn : 0 ≤ Qbig := by
+    have : 0 ≤ (k + t - 1) * Qbig := by linarith
+    exact nonneg_of_mul_nonneg_right this hNpos
+  have hP_pos : 0 ≤ (k + t - 1) ^ 2 + 4 * k * t - 8 * s := by
+    have := sq_nonneg (k + t - 1); linarith
+  have hmaster_mul : (k + t - 1) * (12 * (k + t - 1) * (t - 1) * (s - t)) ≤
+      (k + t - 1) * (((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * Qbig) := by
+    calc (k + t - 1) * (12 * (k + t - 1) * (t - 1) * (s - t))
+        = 3 * (4 * (k + t - 1) ^ 2 * ((t - 1) * (s - t))) := by ring
+      _ ≤ 3 * (((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * sumQ) := by linarith
+      _ = ((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * (3 * sumQ) := by ring
+      _ ≤ ((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * ((k + t - 1) * Qbig) :=
+          mul_le_mul_of_nonneg_left hQ_ub hP_pos
+      _ = (k + t - 1) * (((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * Qbig) := by ring
+  have hmaster : 12 * (k + t - 1) * (t - 1) * (s - t) ≤
+      ((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * Qbig :=
+    le_of_mul_le_mul_left hmaster_mul hNpos
+  have hident : 3 * (((k + t - 1) ^ 2 + 4 * k * t - 8 * s) * Qbig -
+      12 * (k + t - 1) * (t - 1) * (s - t)) =
+      -8 * Qbig ^ 2 + (-5 * k ^ 2 - 2 * k * t - 9 * t ^ 2 + 86 * k + 18 * t - 9) * Qbig -
+      12 * (k + t - 1) * (t - 1) * (k * (k + t - 10) - 3 * t) := by
+    dsimp only [Qbig]; ring
+  have hge0 : 0 ≤ -8 * Qbig ^ 2 + (-5 * k ^ 2 - 2 * k * t - 9 * t ^ 2 + 86 * k + 18 * t - 9) * Qbig -
+      12 * (k + t - 1) * (t - 1) * (k * (k + t - 10) - 3 * t) := by linarith
+  have hconst_pos : 0 < 12 * (k + t - 1) * (t - 1) * (k * (k + t - 10) - 3 * t) := by
+    have h2 : 0 < t - 1 := by linarith
+    have h3 : 0 < k * (k + t - 10) - 3 * t := by nlinarith
+    exact mul_pos (mul_pos (mul_pos (by norm_num) hNpos) h2) h3
+  by_cases ht6 : 6 ≤ t
+  · have hcQ_neg : -5 * k ^ 2 - 2 * k * t - 9 * t ^ 2 + 86 * k + 18 * t - 9 < 0 := by
+      have hrew : -5 * k ^ 2 - 2 * k * t - 9 * t ^ 2 + 86 * k + 18 * t - 9 =
+          -(5 * (k - 11) ^ 2 + 2 * (k - 11) * (t - 6) + 9 * (t - 6) ^ 2 +
+            36 * (k - 11) + 112 * (t - 6) + 16) := by ring
+      rw [hrew]
+      have h1 : 0 ≤ (k - 11) ^ 2 := sq_nonneg _
+      have h2 : 0 ≤ (k - 11) * (t - 6) := mul_nonneg (by linarith) (by linarith)
+      have h3 : 0 ≤ (t - 6) ^ 2 := sq_nonneg _
+      linarith
+    have hq_nonpos : (-5 * k ^ 2 - 2 * k * t - 9 * t ^ 2 + 86 * k + 18 * t - 9) * Qbig ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (le_of_lt hcQ_neg) hQbig_nn
+    have hsq := sq_nonneg Qbig
+    linarith
+  · -- Remaining 6 finite pairs: t ∈ {2, 3, 4, 5}, and since 2k - 20 ≤ t ≤ 5, k ∈ {11, 12}!
+    have h2Q_ub : 2 * Qbig ≤ k * (t - 2 * k + 20) := by dsimp only [Qbig]; linarith
+    have hk_le12 : k ≤ 12 := by
+      have : 0 ≤ k * (t - 2 * k + 20) := by linarith
+      have : 0 ≤ t - 2 * k + 20 := nonneg_of_mul_nonneg_right this (by linarith)
+      omega
+    have ht_le5 : t ≤ 5 := by omega
+    have hsq := sq_nonneg Qbig
+    interval_cases k <;> interval_cases t <;> omega
+
+/-- **Case `t ≥ 2`:** Two or more centers of degree `≥ 4` is impossible for all `N` to infinity. -/
+lemma case_t_ge_two_g7 [DecidableRel G.Adj]
+    [Nonempty V]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D)
+    (ht2 : 2 ≤ (D.filter (fun d => G.degree d ≠ 3)).card) : False := by
+  classical
+  let D3 : Finset V := D.filter (fun h => G.degree h = 3)
+  let D4 : Finset V := D.filter (fun h => G.degree h ≠ 3)
+  have ht2' : 2 ≤ D4.card := ht2
+  let ED3 (u : V) : Finset V := D.filter (fun h => G.degree h = 3 ∧ ∃ w, G.Adj h w ∧ G.Adj u w)
+  let W : Finset V := Finset.univ \ D
+  let Q (d : V) : ℕ := ∑ a ∈ G.neighborFinset d, (G.degree a - 1) ^ 2
+  obtain ⟨hWpart, hDpw, hW_sum_deg, hblock_sum, hsum_sq⟩ := moore_block_identities_g7 hconn hg hdeg hwvc heff
+  have hN_eq : D3.card + D4.card = D.card := finset_card_filter_split D (fun h => G.degree h = 3)
+  obtain ⟨d_wit, hd_wit_mem⟩ := Finset.card_pos.mp (by omega : 0 < D4.card)
+  have hk11 : 11 ≤ D3.card := deg4_center_forces_k_ge_11 hconn hg hdeg hwvc heff
+    (Finset.mem_filter.mp hd_wit_mem).1 (Finset.mem_filter.mp hd_wit_mem).2
+  have h2r_le_k : ∀ d ∈ D4, 2 * G.degree d ≤ D3.card := fun d hd =>
+    (D3_card_bounds_g7 hconn hg hdeg hwvc heff).2 d (Finset.mem_filter.mp hd).1 (Finset.mem_filter.mp hd).2
+  have hr_ge4 : ∀ d ∈ D4, 4 ≤ G.degree d := fun d hd => by
+    have := hdeg d; have := (Finset.mem_filter.mp hd).2; omega
+  let S : ℕ := ∑ d ∈ D4, G.degree d
+  have hM_eq : W.card = 3 * D3.card + S := by
+    have hsplit : ∑ d ∈ D3, G.degree d + ∑ d ∈ D4, G.degree d = ∑ d ∈ D, G.degree d :=
+      Finset.sum_filter_add_sum_filter_not D (fun d => G.degree d = 3) (fun d => G.degree d)
+    have hsum3 : ∑ d ∈ D3, G.degree d = 3 * D3.card := by
+      rw [Finset.sum_congr rfl (fun d hd => (Finset.mem_filter.mp hd).2), Finset.sum_const, smul_eq_mul]; ring
+    dsimp only [W, S] at hW_sum_deg ⊢
+    omega
+  have h2S_le_kt : 2 * S ≤ D3.card * D4.card := by
+    calc 2 * S = ∑ d ∈ D4, 2 * G.degree d := Finset.mul_sum _ _ _
+      _ ≤ ∑ _d ∈ D4, D3.card := Finset.sum_le_sum h2r_le_k
+      _ = D3.card * D4.card := by rw [Finset.sum_const, smul_eq_mul]; ring
+  -- Step A: For distinct d, e ∈ D4 with unique C_d--C_e edge a ~ x:
+  --   (2 * deg(d) - 2) * deg(e) ≤ k + (2 * deg(d) - 4) * (|ED3 a| + 1)
+  have hpair : ∀ {d e a x}, d ∈ D4 → e ∈ D4 → d ≠ e → G.Adj d a → G.Adj e x → G.Adj a x →
+      (2 * G.degree d - 2) * G.degree e ≤ D3.card + (2 * G.degree d - 4) * ((ED3 a).card + 1) := by
+    intro d e a x hd4 he4 hde hda hex hax
+    have hdD : d ∈ D := (Finset.mem_filter.mp hd4).1
+    have heD : e ∈ D := (Finset.mem_filter.mp he4).1
+    have he_not_D3 : e ∉ D3 := fun h => (Finset.mem_filter.mp he4).2 (Finset.mem_filter.mp h).2
+    have hde_r4 : 4 ≤ G.degree d := hr_ge4 d hd4
+    have he_r4 : 4 ≤ G.degree e := hr_ge4 e he4
+    let Z : Finset V := (G.neighborFinset e).erase x
+    let Z1 : Finset V := Z.filter (fun z => ∃ h ∈ ED3 a, ∃ u, G.Adj h u ∧ G.Adj z u)
+    let Z0 : Finset V := Z.filter (fun z => ¬∃ h ∈ ED3 a, ∃ u, G.Adj h u ∧ G.Adj z u)
+    have hZ_split : Z1.card + Z0.card = G.degree e - 1 := by
+      have hs := finset_card_filter_split Z (fun z => ∃ h ∈ ED3 a, ∃ u, G.Adj h u ∧ G.Adj z u)
+      dsimp only [Z1, Z0]
+      rw [hs, Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hex),
+        SimpleGraph.card_neighborFinset_eq_degree]
+    -- Z1 injects into ED3 a via the unique C_e--C_h edge
+    have hZ1_le : Z1.card ≤ (ED3 a).card := by
+      have hphi_ex : ∀ z : V, ∃ h : V, z ∈ Z1 → h ∈ ED3 a ∧ ∃ u, G.Adj h u ∧ G.Adj z u := by
+        intro z
+        by_cases hz : z ∈ Z1
+        · obtain ⟨h, hh, u, hhu, hzu⟩ := (Finset.mem_filter.mp hz).2
+          exact ⟨h, fun _ => ⟨hh, u, hhu, hzu⟩⟩
+        · exact ⟨d, fun h => (hz h).elim⟩
+      choose phi hphi using hphi_ex
+      have hinj : Set.InjOn phi Z1 := by
+        intro z₁ hz₁ z₂ hz₂ heq
+        have hez₁ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp (Finset.mem_filter.mp hz₁).1).2
+        have hez₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp (Finset.mem_filter.mp hz₂).1).2
+        obtain ⟨hh1m, u₁, hhu₁, hzu₁⟩ := hphi z₁ hz₁
+        obtain ⟨_, u₂, hhu₂, hzu₂⟩ := hphi z₂ hz₂
+        have hh₁D := (Finset.mem_filter.mp hh1m).1
+        have hh₁e : phi z₁ ≠ e := fun h => he_not_D3 (h ▸ Finset.mem_filter.mpr ⟨hh₁D, (Finset.mem_filter.mp hh1m).2.1⟩)
+        have hhu₂' : G.Adj (phi z₁) u₂ := by rw [heq]; exact hhu₂
+        exact (efficientDom_block_at_most_one_edge hg heff heD hh₁D hh₁e.symm hez₁ hez₂ hhu₁ hhu₂' hzu₁ hzu₂).1
+      calc Z1.card = (Z1.image phi).card := (Finset.card_image_of_injOn hinj).symm
+        _ ≤ (ED3 a).card := Finset.card_le_card fun h hh => by
+            rcases Finset.mem_image.mp hh with ⟨z, hz, rfl⟩; exact (hphi z hz).1
+    -- Every z ∈ Z0 has |ED3 z| ≥ 2 * (deg(d) - 1)
+    have hZ0_lb : ∀ z ∈ Z0, 2 * (G.degree d - 1) ≤ (ED3 z).card := by
+      intro z hz0
+      have hzZ := (Finset.mem_filter.mp hz0).1
+      have hno := (Finset.mem_filter.mp hz0).2
+      have hzx := (Finset.mem_erase.mp hzZ).1
+      have hez := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hzZ).2
+      refine empty_Aa_star_lower_bound hg hdeg hwvc heff hdD heD hde hda hex hax hez hzx ?_
+      intro h hhD hdegh _ _ ht u hhu hzu
+      exact hno ⟨h, Finset.mem_filter.mpr ⟨hhD, hdegh, ht⟩, u, hhu, hzu⟩
+    -- Sum |ED3 z| over C_e: equals k, and is ≥ 2 * deg(e) + (2*deg(d) - 4) * |Z0|!
+    have hsum_e := sum_ED3_block_g7 hconn hg hdeg hwvc heff heD
+    rw [Finset.erase_eq_of_notMem he_not_D3] at hsum_e
+    have hZ0_sub : Z0 ⊆ G.neighborFinset e :=
+      (Finset.filter_subset _ _).trans (Finset.erase_subset _ _)
+    have hsum_lb : 2 * G.degree e + (2 * G.degree d - 4) * Z0.card ≤ ∑ z ∈ G.neighborFinset e, (ED3 z).card := by
+      have hpt : ∀ z ∈ G.neighborFinset e,
+          2 + (if z ∈ Z0 then 2 * G.degree d - 4 else 0) ≤ (ED3 z).card := by
+        intro z hz
+        split_ifs with hz0
+        · have := hZ0_lb z hz0; omega
+        · exact card_ED3_ge_two hg hdeg hwvc heff heD ((SimpleGraph.mem_neighborFinset G _ _).mp hz)
+      have h1 := Finset.sum_le_sum hpt
+      rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul,
+        SimpleGraph.card_neighborFinset_eq_degree, ← Finset.sum_filter,
+        Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hZ0_sub,
+        Finset.sum_const, smul_eq_mul] at h1
+      have h2 : G.degree e * 2 = 2 * G.degree e := by ring
+      have h3 : Z0.card * (2 * G.degree d - 4) = (2 * G.degree d - 4) * Z0.card := by ring
+      omega
+    have hZ0_ge : G.degree e ≤ Z0.card + (ED3 a).card + 1 := by omega
+    have hmul : (2 * G.degree d - 4) * G.degree e ≤ (2 * G.degree d - 4) * (Z0.card + (ED3 a).card + 1) :=
+      Nat.mul_le_mul_left _ hZ0_ge
+    have hlin : (2 * G.degree d - 2) * G.degree e = 2 * G.degree e + (2 * G.degree d - 4) * G.degree e := by
+      have : 2 * G.degree d - 2 = 2 + (2 * G.degree d - 4) := by omega
+      rw [this, add_mul]
+    have hexp : (2 * G.degree d - 4) * (Z0.card + (ED3 a).card + 1) =
+        (2 * G.degree d - 4) * Z0.card + (2 * G.degree d - 4) * ((ED3 a).card + 1) := by ring
+    have hsum_lb' : 2 * G.degree e + (2 * G.degree d - 4) * Z0.card ≤ D3.card := by
+      dsimp only [D3, ED3] at hsum_e hsum_lb ⊢; omega
+    omega
+  -- Step B: For each d ∈ D4, lower bound ((N-1)^2 + 4kt - 8S) * Q(d) ≥ 4*(N-1)^2*(S - deg(d) - t + 1) in ℤ!
+  have hQd_int : ∀ d ∈ D4,
+      4 * ((D.card : ℤ) - 1) ^ 2 * ((S : ℤ) - (G.degree d : ℤ) - (D4.card : ℤ) + 1) ≤
+      (((D.card : ℤ) - 1) ^ 2 + 4 * (D3.card : ℤ) * (D4.card : ℤ) - 8 * (S : ℤ)) * (Q d : ℤ) := by
+    intro d hd4
+    have hdD : d ∈ D := (Finset.mem_filter.mp hd4).1
+    have hr4 : 4 ≤ G.degree d := hr_ge4 d hd4
+    have h2rk : 2 * G.degree d ≤ D3.card := h2r_le_k d hd4
+    let E4 (a : V) : Finset V := D4.filter (fun e => e ≠ d ∧ ∃ x, G.Adj e x ∧ G.Adj a x)
+    -- The sets E4(a) for a ∈ C_d partition D4.erase d!
+    have hpw4 : Set.PairwiseDisjoint (↑(G.neighborFinset d) : Set V) E4 := by
+      intro a₁ ha₁ a₂ ha₂ hne
+      change Disjoint _ _
+      rw [Finset.disjoint_left]
+      intro e he₁ he₂
+      have hda₁ := (SimpleGraph.mem_neighborFinset G _ _).mp ha₁
+      have hda₂ := (SimpleGraph.mem_neighborFinset G _ _).mp ha₂
+      have heD := (Finset.mem_filter.mp (Finset.mem_filter.mp he₁).1).1
+      have hed := (Finset.mem_filter.mp he₁).2.1
+      obtain ⟨x₁, hex₁, ha₁x₁⟩ := (Finset.mem_filter.mp he₁).2.2
+      obtain ⟨x₂, hex₂, ha₂x₂⟩ := (Finset.mem_filter.mp he₂).2.2
+      exact hne (efficientDom_block_at_most_one_edge hg heff hdD heD hed.symm hda₁ hda₂ hex₁ hex₂ ha₁x₁ ha₂x₂).1
+    have hunion4 : (G.neighborFinset d).biUnion E4 = D4.erase d := by
+      ext e
+      simp only [Finset.mem_biUnion, SimpleGraph.mem_neighborFinset, Finset.mem_erase,
+        Finset.mem_filter, E4, D4]
+      constructor
+      · rintro ⟨_, _, ⟨heD, hne3⟩, hed, _⟩; exact ⟨hed, heD, hne3⟩
+      · rintro ⟨hed, heD, hne3⟩
+        obtain ⟨a, x, hda, hex, hax⟩ := quotient_complete_g7 hconn hg hdeg hwvc heff d hdD e heD hed.symm
+        exact ⟨a, hda, ⟨heD, hne3⟩, hed, x, hex, hax⟩
+    -- For every a ∈ C_d, |E4 a| + |ED3 a| = deg(a) - 1!
+    have hsum_Ea : ∀ a ∈ G.neighborFinset d, (E4 a).card + (ED3 a).card = G.degree a - 1 := by
+      intro a ha
+      have hda : G.Adj d a := (SimpleGraph.mem_neighborFinset G _ _).mp ha
+      have haD : a ∉ D := fun h => heff.1 d hdD a h hda
+      have hdisj : Disjoint (E4 a) (ED3 a) := by
+        rw [Finset.disjoint_left]
+        intro e he1 he2
+        exact (Finset.mem_filter.mp (Finset.mem_filter.mp he1).1).2 (Finset.mem_filter.mp he2).2.1
+      let Eall : Finset V := E4 a ∪ ED3 a
+      have hpick : ∀ x : V, ∃ e : V, x ∈ (G.neighborFinset a).erase d → e ∈ Eall ∧ G.Adj e x := by
+        intro x
+        by_cases hx : x ∈ (G.neighborFinset a).erase d
+        · have hxd := (Finset.mem_erase.mp hx).1
+          have hax := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hx).2
+          obtain ⟨e, heD, hx_or, _⟩ := efficientDom_exists_center heff x
+          rcases hx_or with hxe | hex
+          · exfalso; exact hxd (hxe.trans (heff.2.2 a haD d hdD e heD hda (hxe ▸ hax.symm)).symm)
+          · have hed : e ≠ d := fun h => no_cycle3 (hg.trans' (by decide)) hda hax (h ▸ hex).symm
+            refine ⟨e, fun _ => ⟨?_, hex⟩⟩
+            by_cases h3 : G.degree e = 3
+            · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨heD, h3, x, hex, hax⟩)
+            · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨heD, h3⟩, hed, x, hex, hax⟩)
+        · exact ⟨d, fun h => (hx h).elim⟩
+      choose ctr hctr using hpick
+      have hbij : ((G.neighborFinset a).erase d).card = Eall.card := by
+        apply Finset.card_bij (fun x _ => ctr x)
+        · intro x hx; exact (hctr x hx).1
+        · intro x₁ hx₁ x₂ hx₂ heq
+          have hax₁ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hx₁).2
+          have hax₂ := (SimpleGraph.mem_neighborFinset G _ _).mp (Finset.mem_erase.mp hx₂).2
+          have ⟨hc1, he1x1⟩ := hctr x₁ hx₁
+          have ⟨_, he2x2⟩ := hctr x₂ hx₂
+          have he1D : ctr x₁ ∈ D := by
+            rcases Finset.mem_union.mp hc1 with h | h
+            · exact (Finset.mem_filter.mp (Finset.mem_filter.mp h).1).1
+            · exact (Finset.mem_filter.mp h).1
+          have he1d : ctr x₁ ≠ d := fun h => no_cycle3 (hg.trans' (by decide)) hda hax₁ (h ▸ he1x1).symm
+          have he1x2 : G.Adj (ctr x₁) x₂ := by rw [heq]; exact he2x2
+          exact (efficientDom_block_at_most_one_edge hg heff hdD he1D he1d.symm hda hda he1x1 he1x2 hax₁ hax₂).2
+        · intro e he
+          have ⟨heD, hed, x, hex, hax⟩ : e ∈ D ∧ e ≠ d ∧ ∃ x, G.Adj e x ∧ G.Adj a x := by
+            rcases Finset.mem_union.mp he with h | h
+            · exact ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp h).1).1, (Finset.mem_filter.mp h).2.1,
+                (Finset.mem_filter.mp h).2.2⟩
+            · obtain ⟨x, hex, hax⟩ := (Finset.mem_filter.mp h).2.2
+              have hed : e ≠ d := fun h' => efficientDom_block_indep (hg.trans' (by decide)) heff hda (h' ▸ hex) hax
+              exact ⟨(Finset.mem_filter.mp h).1, hed, x, hex, hax⟩
+          have hxd : x ≠ d := efficientDom_closed_disjoint heff heD hdD hed (Or.inr hex) (Or.inl rfl)
+          have hxm : x ∈ (G.neighborFinset a).erase d :=
+            Finset.mem_erase.mpr ⟨hxd, (SimpleGraph.mem_neighborFinset G _ _).mpr hax⟩
+          refine ⟨x, hxm, ?_⟩
+          have ⟨hcm, hcx⟩ := hctr x hxm
+          have hcD : ctr x ∈ D := by
+            rcases Finset.mem_union.mp hcm with h | h
+            · exact (Finset.mem_filter.mp (Finset.mem_filter.mp h).1).1
+            · exact (Finset.mem_filter.mp h).1
+          have hxD : x ∉ D := fun h => heff.1 e heD x h hex
+          exact heff.2.2 x hxD (ctr x) hcD e heD hcx hex
+      rw [← Finset.card_union_of_disjoint hdisj, ← hbij,
+        Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset G _ _).mpr hda.symm),
+        SimpleGraph.card_neighborFinset_eq_degree]
+    -- Sum hpair over e ∈ D4.erase d = (C_d).biUnion E4:
+    have hsum_pair : (2 * G.degree d - 2) * (S - G.degree d) ≤
+        (D3.card + 2 * G.degree d - 4) * (D4.card - 1) +
+        (2 * G.degree d - 4) * ∑ a ∈ G.neighborFinset d, (E4 a).card * (ED3 a).card := by
+      have hS_er : ∑ e ∈ D4.erase d, G.degree e = S - G.degree d := by
+        have := Finset.add_sum_erase D4 (fun e => G.degree e) hd4
+        dsimp only [S]; omega
+      have h1 : ∑ a ∈ G.neighborFinset d, ∑ e ∈ E4 a, (2 * G.degree d - 2) * G.degree e ≤
+          ∑ a ∈ G.neighborFinset d, ∑ _e ∈ E4 a, (D3.card + (2 * G.degree d - 4) * ((ED3 a).card + 1)) := by
+        refine Finset.sum_le_sum fun a ha => Finset.sum_le_sum fun e he => ?_
+        have hda := (SimpleGraph.mem_neighborFinset G _ _).mp ha
+        have he4 := (Finset.mem_filter.mp he).1
+        have hed := (Finset.mem_filter.mp he).2.1
+        obtain ⟨x, hex, hax⟩ := (Finset.mem_filter.mp he).2.2
+        exact hpair hd4 he4 hed.symm hda hex hax
+      have hlhs : ∑ a ∈ G.neighborFinset d, ∑ e ∈ E4 a, (2 * G.degree d - 2) * G.degree e =
+          (2 * G.degree d - 2) * (S - G.degree d) := by
+        rw [← Finset.sum_biUnion hpw4, hunion4, ← Finset.mul_sum, hS_er]
+      have hsum_E4card : ∑ a ∈ G.neighborFinset d, (E4 a).card = D4.card - 1 := by
+        rw [← Finset.card_biUnion hpw4, hunion4, Finset.card_erase_of_mem hd4]
+      have hrhs : ∑ a ∈ G.neighborFinset d, ∑ _e ∈ E4 a, (D3.card + (2 * G.degree d - 4) * ((ED3 a).card + 1)) =
+          (D3.card + 2 * G.degree d - 4) * (D4.card - 1) +
+          (2 * G.degree d - 4) * ∑ a ∈ G.neighborFinset d, (E4 a).card * (ED3 a).card := by
+        have hterm : ∀ a ∈ G.neighborFinset d,
+            ∑ _e ∈ E4 a, (D3.card + (2 * G.degree d - 4) * ((ED3 a).card + 1)) =
+            (D3.card + 2 * G.degree d - 4) * (E4 a).card + (2 * G.degree d - 4) * ((E4 a).card * (ED3 a).card) := by
+          intro a _
+          rw [Finset.sum_const, smul_eq_mul]
+          have hsub : D3.card + 2 * G.degree d - 4 = D3.card + (2 * G.degree d - 4) := by omega
+          rw [hsub]; ring
+        rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hsum_E4card]
+      rw [hlhs, hrhs] at h1
+      exact h1
+    -- AM-GM: 4 * ∑_{a ∈ C_d} |E4 a| * |ED3 a| ≤ Q d
+    have hamgm : 4 * ∑ a ∈ G.neighborFinset d, (E4 a).card * (ED3 a).card ≤ Q d := by
+      dsimp only [Q]
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun a ha => ?_
+      rw [← hsum_Ea a ha]
+      have hsq : (0 : ℤ) ≤ ((E4 a).card : ℤ) ^ 2 + ((ED3 a).card : ℤ) ^ 2 - 2 * ((E4 a).card : ℤ) * ((ED3 a).card : ℤ) := by
+        have : (((E4 a).card : ℤ) - ((ED3 a).card : ℤ)) ^ 2 =
+            ((E4 a).card : ℤ) ^ 2 + ((ED3 a).card : ℤ) ^ 2 - 2 * ((E4 a).card : ℤ) * ((ED3 a).card : ℤ) := by ring
+        rw [← this]; exact sq_nonneg _
+      have hz : 4 * (((E4 a).card : ℤ) * ((ED3 a).card : ℤ)) ≤ (((E4 a).card : ℤ) + ((ED3 a).card : ℤ)) ^ 2 := by
+        nlinarith
+      exact_mod_cast hz
+    -- Block Cauchy-Schwarz: deg(d) * Q d ≥ (N - 1)^2
+    have hcs_d : (D.card - 1) ^ 2 ≤ G.degree d * Q d := by
+      have hcs := finset_sq_sum_le_card_mul_sum_sq (G.neighborFinset d) (fun a => G.degree a - 1)
+      rw [hblock_sum d hdD, SimpleGraph.card_neighborFinset_eq_degree] at hcs
+      exact hcs
+    -- Cast inequalities to ℤ and cancel 1/r with zero fractions!
+    have hS_ge_r : G.degree d ≤ S := by
+      dsimp only [S]
+      exact Finset.single_le_sum (f := fun e => G.degree e) (fun _ _ => Nat.zero_le _) hd4
+    let sumE : ℕ := ∑ a ∈ G.neighborFinset d, (E4 a).card * (ED3 a).card
+    have hsum_pair' : (2 * G.degree d - 2) * (S - G.degree d) ≤
+        (D3.card + 2 * G.degree d - 4) * (D4.card - 1) + (2 * G.degree d - 4) * sumE := hsum_pair
+    have hpair_z : (2 * (G.degree d : ℤ) - 2) * ((S : ℤ) - (G.degree d : ℤ)) ≤
+        ((D3.card : ℤ) + 2 * (G.degree d : ℤ) - 4) * ((D4.card : ℤ) - 1) +
+        (2 * (G.degree d : ℤ) - 4) * (sumE : ℤ) := by
+      have h1 : ((2 * G.degree d - 2 : ℕ) : ℤ) = 2 * (G.degree d : ℤ) - 2 := by omega
+      have h2 : ((S - G.degree d : ℕ) : ℤ) = (S : ℤ) - (G.degree d : ℤ) := by omega
+      have h3 : ((D3.card + 2 * G.degree d - 4 : ℕ) : ℤ) = (D3.card : ℤ) + 2 * (G.degree d : ℤ) - 4 := by omega
+      have h4 : ((D4.card - 1 : ℕ) : ℤ) = (D4.card : ℤ) - 1 := by omega
+      have h5 : ((2 * G.degree d - 4 : ℕ) : ℤ) = 2 * (G.degree d : ℤ) - 4 := by omega
+      have hz : (((2 * G.degree d - 2) * (S - G.degree d) : ℕ) : ℤ) ≤
+          (((D3.card + 2 * G.degree d - 4) * (D4.card - 1) + (2 * G.degree d - 4) * sumE : ℕ) : ℤ) :=
+        Int.ofNat_le.mpr hsum_pair'
+      rw [Nat.cast_mul, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, h1, h2, h3, h4, h5] at hz
+      exact hz
+    have hamgm_z : 4 * (sumE : ℤ) ≤ (Q d : ℤ) := by exact_mod_cast hamgm
+    have hcs_z : ((D.card : ℤ) - 1) ^ 2 ≤ (G.degree d : ℤ) * (Q d : ℤ) := by
+      have hN1 : 1 ≤ D.card := by omega
+      have hsub : ((D.card - 1 : ℕ) : ℤ) = (D.card : ℤ) - 1 := by omega
+      have hz : (((D.card - 1) ^ 2 : ℕ) : ℤ) ≤ ((G.degree d * Q d : ℕ) : ℤ) := Int.ofNat_le.mpr hcs_d
+      rw [Nat.cast_pow, Nat.cast_mul, hsub] at hz; exact hz
+    exact cancel_r_inv_g7 (by exact_mod_cast hr4) (by exact_mod_cast h2rk) (by exact_mod_cast h2S_le_kt)
+      hpair_z hamgm_z hcs_z
+  -- Step C: Sum hQd_int over all d ∈ D4, combine with exact Moore bound, and apply the exact polynomial identity!
+  have hsum_Qd_lb :
+      4 * ((D.card : ℤ) - 1) ^ 2 * (((D4.card : ℤ) - 1) * ((S : ℤ) - (D4.card : ℤ))) ≤
+      (((D.card : ℤ) - 1) ^ 2 + 4 * (D3.card : ℤ) * (D4.card : ℤ) - 8 * (S : ℤ)) *
+        ((∑ d ∈ D4, Q d : ℕ) : ℤ) := by
+    have hsum := Finset.sum_le_sum hQd_int
+    have hlhs : ∑ d ∈ D4, 4 * ((D.card : ℤ) - 1) ^ 2 * ((S : ℤ) - (G.degree d : ℤ) - (D4.card : ℤ) + 1) =
+        4 * ((D.card : ℤ) - 1) ^ 2 * (((D4.card : ℤ) - 1) * ((S : ℤ) - (D4.card : ℤ))) := by
+      rw [← Finset.mul_sum]
+      congr 1
+      have hsub : ∑ d ∈ D4, ((S : ℤ) - (G.degree d : ℤ) - (D4.card : ℤ) + 1) =
+          (D4.card : ℤ) * ((S : ℤ) - (D4.card : ℤ) + 1) - (S : ℤ) := by
+        have hrew : ∀ d : V, ((S : ℤ) - (G.degree d : ℤ) - (D4.card : ℤ) + 1) =
+            ((S : ℤ) - (D4.card : ℤ) + 1) - (G.degree d : ℤ) := fun _ => by ring
+        simp_rw [hrew, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+        have hS_z : ∑ d ∈ D4, (G.degree d : ℤ) = (S : ℤ) := by exact_mod_cast (rfl : ∑ d ∈ D4, G.degree d = S)
+        rw [hS_z]
+      rw [hsub]; ring
+    have hrhs : ∑ d ∈ D4, (Q d : ℤ) = ((∑ d ∈ D4, Q d : ℕ) : ℤ) := by push_cast; rfl
+    rw [hlhs, ← Finset.mul_sum, hrhs] at hsum
+    exact hsum
+  -- Exact Moore upper bound on 3 * ∑_{d ∈ D4} Q d:
+  have hsum_Qd_ub : 3 * ∑ d ∈ D4, Q d + D3.card * (D.card - 1) ^ 2 ≤ 3 * ((D.card - 1) * W.card) := by
+    have hQd3 : ∀ d ∈ D3, (D.card - 1) ^ 2 ≤ 3 * Q d := by
+      intro d hd3
+      have hcs := finset_sq_sum_le_card_mul_sum_sq (G.neighborFinset d) (fun a => G.degree a - 1)
+      rw [hblock_sum d (Finset.mem_filter.mp hd3).1, SimpleGraph.card_neighborFinset_eq_degree,
+        (Finset.mem_filter.mp hd3).2] at hcs
+      exact hcs
+    have hD3_lb : D3.card * (D.card - 1) ^ 2 ≤ 3 * ∑ d ∈ D3, Q d := by
+      calc D3.card * (D.card - 1) ^ 2 = ∑ _d ∈ D3, (D.card - 1) ^ 2 := by rw [Finset.sum_const, smul_eq_mul]
+        _ ≤ ∑ d ∈ D3, 3 * Q d := Finset.sum_le_sum hQd3
+        _ = 3 * ∑ d ∈ D3, Q d := (Finset.mul_sum _ _ _).symm
+    have hpart_Q : ∑ d ∈ D3, Q d + ∑ d ∈ D4, Q d = ∑ x ∈ W, (G.degree x - 1) ^ 2 := by
+      dsimp only [W, Q, D3, D4]
+      rw [← hWpart, Finset.sum_biUnion hDpw]
+      exact Finset.sum_filter_add_sum_filter_not D (fun d => G.degree d = 3) _
+    have hsq_ub : ∑ x ∈ W, (G.degree x - 1) ^ 2 ≤ (D.card - 1) * W.card := by
+      dsimp only [W] at hsum_sq ⊢
+      have hN1 : 1 ≤ D.card := by omega
+      have : D.card * W.card = W.card + (D.card - 1) * W.card := by
+        calc D.card * W.card = (1 + (D.card - 1)) * W.card := by congr 1; omega
+          _ = W.card + (D.card - 1) * W.card := by ring
+      dsimp only [W] at this; omega
+    omega
+  -- Translate to ℤ and apply the Master Polynomial Contradiction!
+  let sumQ : ℕ := ∑ d ∈ D4, Q d
+  have hN_z : (D.card : ℤ) = (D3.card : ℤ) + (D4.card : ℤ) := by exact_mod_cast hN_eq.symm
+  have hsum_Qd_lb' :
+      4 * ((D3.card : ℤ) + (D4.card : ℤ) - 1) ^ 2 * (((D4.card : ℤ) - 1) * ((S : ℤ) - (D4.card : ℤ))) ≤
+      (((D3.card : ℤ) + (D4.card : ℤ) - 1) ^ 2 + 4 * (D3.card : ℤ) * (D4.card : ℤ) - 8 * (S : ℤ)) * (sumQ : ℤ) := by
+    rw [← hN_z]; exact hsum_Qd_lb
+  have hsum_Qd_ub' :
+      3 * (sumQ : ℤ) + (D3.card : ℤ) * ((D3.card : ℤ) + (D4.card : ℤ) - 1) ^ 2 ≤
+      3 * (((D3.card : ℤ) + (D4.card : ℤ) - 1) * (3 * (D3.card : ℤ) + (S : ℤ))) := by
+    have hN1 : 1 ≤ D.card := by omega
+    have hsub : ((D.card - 1 : ℕ) : ℤ) = (D3.card : ℤ) + (D4.card : ℤ) - 1 := by omega
+    have hM_z : (W.card : ℤ) = 3 * (D3.card : ℤ) + (S : ℤ) := by exact_mod_cast hM_eq
+    have hz : ((3 * sumQ + D3.card * (D.card - 1) ^ 2 : ℕ) : ℤ) ≤
+        ((3 * ((D.card - 1) * W.card) : ℕ) : ℤ) := Int.ofNat_le.mpr hsum_Qd_ub
+    rw [Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_mul, Nat.cast_mul,
+      hsub, hM_z] at hz
+    simpa only [Nat.cast_ofNat] using hz
+  exact master_poly_contradiction_g7
+    (by exact_mod_cast hk11) (by exact_mod_cast ht2') (by exact_mod_cast h2S_le_kt)
+    (Int.natCast_nonneg sumQ) hsum_Qd_lb' hsum_Qd_ub'
+
+/-- **Theorem 1.3 (Connected Core):**
+    No finite connected well-ve-covered graph `G` with `δ(G) ≥ 3` and `g(G) ≥ 7`
+    admits an efficient dominating set. -/
+theorem no_connected_girth_7_efficient_dom [DecidableRel G.Adj]
+    [Nonempty V]
+    (hconn : G.Connected)
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D) : False := by
+  classical
+  let D4 : Finset V := D.filter (fun d => G.degree d ≠ 3)
+  by_cases ht0 : D4.card = 0
+  · exact case_t_eq_zero_g7 hconn hg hdeg hwvc heff (fun d hd => by
+      by_contra hne3
+      have : 0 < D4.card := Finset.card_pos.mpr ⟨d, Finset.mem_filter.mpr ⟨hd, hne3⟩⟩
+      omega)
+  · by_cases ht1 : D4.card = 1
+    · exact case_t_eq_one_g7 hconn hg hdeg hwvc heff ht1
+    · have ht2 : 2 ≤ (D.filter (fun d => G.degree d ≠ 3)).card := by dsimp only [D4] at ht0 ht1; omega
+      exact case_t_ge_two_g7 hconn hg hdeg hwvc heff ht2
+
+/-- **Theorem 1.3 (Unconditional — Dropping Connectivity):**
+    No finite nonempty well-ve-covered graph `G` with `δ(G) ≥ 3` and `g(G) ≥ 7`
+    admits an efficient dominating set. -/
+theorem no_girth_7_efficient_dom [DecidableRel G.Adj]
+    [Nonempty V]
+    (hg : (7 : ℕ∞) ≤ G.egirth)
+    (hdeg : ∀ v : V, 3 ≤ G.degree v)
+    (hwvc : IsWellVECovered G)
+    {D : Finset V} (heff : IsEfficientDom G D) : False := by
+  classical
+  obtain ⟨v₀⟩ := ‹Nonempty V›
+  let C : Set V := {v : V | G.Reachable v₀ v}
+  let H : SimpleGraph C := G.induce C
+  have hC_ne : Nonempty C := ⟨⟨v₀, SimpleGraph.Reachable.refl v₀⟩⟩
+  -- 1. H is connected
+  have hH_conn : H.Connected := by
+    refine ⟨fun u w => ?_⟩
+    have hreach : G.Reachable u.1 w.1 := u.2.symm.trans w.2
+    obtain ⟨p⟩ := hreach
+    have hp_in : ∀ x ∈ p.support, x ∈ C := fun x hx =>
+      u.2.trans ⟨p.takeUntil x hx⟩
+    have hlift : ∀ {a b : V} (q : G.Walk a b), (∀ x ∈ q.support, x ∈ C) →
+        ∀ (ha : a ∈ C) (hb : b ∈ C), H.Reachable ⟨a, ha⟩ ⟨b, hb⟩ := by
+      intro a b q
+      induction q with
+      | nil => intro _ ha hb; exact SimpleGraph.Reachable.refl _
+      | @cons a b c hab q ih =>
+        intro hsup ha hc
+        have hb : b ∈ C := hsup b (by simp)
+        have hstep : H.Adj ⟨a, ha⟩ ⟨b, hb⟩ := hab
+        have hrest := ih (fun x hx => hsup x (by simp [hx])) hb hc
+        exact hstep.reachable.trans hrest
+    exact hlift p hp_in u.2 w.2
+  -- 2. H has egirth ≥ 7 (every cycle in H maps to a cycle of the same length in G)
+  have hH_girth : (7 : ℕ∞) ≤ H.egirth := by
+    rw [SimpleGraph.le_egirth]
+    intro u p hp
+    let emb : H ↪g G := SimpleGraph.Embedding.induce C
+    have hpG : (p.map emb.toHom).IsCycle := hp.map emb.injective
+    have hle : G.egirth ≤ ((p.map emb.toHom).length : ℕ∞) := hpG.egirth_le_length
+    rw [SimpleGraph.Walk.length_map] at hle
+    exact_mod_cast hg.trans hle
+  -- 3. Every vertex in H has degree ≥ 3 (all G-neighbors of u ∈ C lie in C)
+  have hH_deg : ∀ u : C, 3 ≤ H.degree u := by
+    intro u
+    have hcard : H.degree u = G.degree u.1 := by
+      rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
+      apply Finset.card_bij (fun x _ => x.1)
+      · intro x hx
+        exact (SimpleGraph.mem_neighborFinset G _ _).mpr ((SimpleGraph.mem_neighborFinset H _ _).mp hx)
+      · intro x₁ _ x₂ _ heq; exact Subtype.ext heq
+      · intro y hy
+        have huy : G.Adj u.1 y := (SimpleGraph.mem_neighborFinset G _ _).mp hy
+        have hyC : y ∈ C := u.2.trans huy.reachable
+        exact ⟨⟨y, hyC⟩, (SimpleGraph.mem_neighborFinset H _ _).mpr huy, rfl⟩
+    rw [hcard]; exact hdeg u.1
+  -- 4. DC = D ∩ C is an efficient dominating set of H
+  let DC : Finset C := D.subtype (· ∈ C)
+  have hDC_eff : IsEfficientDom H DC := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro u hu w hw hadj
+      exact heff.1 u.1 (Finset.mem_subtype.mp hu) w.1 (Finset.mem_subtype.mp hw) hadj
+    · intro u
+      by_cases hu : u ∈ DC
+      · exact Or.inl hu
+      · right
+        have huD : u.1 ∉ D := fun h => hu (Finset.mem_subtype.mpr h)
+        rcases heff.2.1 u.1 with h | ⟨d, hdD, hdu⟩
+        · exact (huD h).elim
+        · have hdC : d ∈ C := u.2.trans hdu.symm.reachable
+          exact ⟨⟨d, hdC⟩, Finset.mem_subtype.mpr hdD, hdu⟩
+    · intro u hu d₁ hd₁ d₂ hd₂ h1 h2
+      have huD : u.1 ∉ D := fun h => hu (Finset.mem_subtype.mpr h)
+      exact Subtype.ext (heff.2.2 u.1 huD d₁.1 (Finset.mem_subtype.mp hd₁) d₂.1 (Finset.mem_subtype.mp hd₂) h1 h2)
+  -- 5. H is well-ve-covered (extend any minimal indep ve-dom set of H by D \ C to one of G!)
+  let Dout : Finset V := D.filter (· ∉ C)
+  have hH_wvc : IsWellVECovered H := by
+    intro S₁ S₂ hS₁ hS₂
+    have hext : ∀ {S : Finset C}, IsMinIndepVEDom H S →
+        IsMinIndepVEDom G (S.map ⟨Subtype.val, Subtype.val_injective⟩ ∪ Dout) := by
+      intro S hS
+      have hno_cross : ∀ {u w : V}, u ∈ C → w ∉ C → ¬G.Adj u w := fun hu hw hadj =>
+        hw (hu.trans hadj.reachable)
+      have hIndVE : IsIndepVEDom G (S.map ⟨Subtype.val, Subtype.val_injective⟩ ∪ Dout) := by
+        refine ⟨?_, ?_⟩
+        · -- Independent
+          intro a ha b hb hadj
+          rcases Finset.mem_union.mp ha with haS | haO <;> rcases Finset.mem_union.mp hb with hbS | hbO
+          · rcases Finset.mem_map.mp haS with ⟨u, huS, rfl⟩
+            rcases Finset.mem_map.mp hbS with ⟨w, hwS, rfl⟩
+            exact hS.1.1 u huS w hwS hadj
+          · rcases Finset.mem_map.mp haS with ⟨u, _, rfl⟩
+            exact hno_cross u.2 (Finset.mem_filter.mp hbO).2 hadj
+          · rcases Finset.mem_map.mp hbS with ⟨w, _, rfl⟩
+            exact hno_cross w.2 (Finset.mem_filter.mp haO).2 hadj.symm
+          · exact heff.1 a (Finset.mem_filter.mp haO).1 b (Finset.mem_filter.mp hbO).1 hadj
+        · -- VE-dominating
+          intro u v huv
+          by_cases huC : u ∈ C
+          · have hvC : v ∈ C := huC.trans huv.reachable
+            rcases hS.1.2 ⟨u, huC⟩ ⟨v, hvC⟩ huv with hdom_u | hdom_v
+            · left
+              rcases hdom_u with huS | ⟨d, hdS, hdu⟩
+              · exact Or.inl (Finset.mem_union_left _ (Finset.mem_map.mpr ⟨⟨u, huC⟩, huS, rfl⟩))
+              · exact Or.inr ⟨d.1, Finset.mem_union_left _ (Finset.mem_map.mpr ⟨d, hdS, rfl⟩), hdu⟩
+            · right
+              rcases hdom_v with hvS | ⟨d, hdS, hdv⟩
+              · exact Or.inl (Finset.mem_union_left _ (Finset.mem_map.mpr ⟨⟨v, hvC⟩, hvS, rfl⟩))
+              · exact Or.inr ⟨d.1, Finset.mem_union_left _ (Finset.mem_map.mpr ⟨d, hdS, rfl⟩), hdv⟩
+          · obtain ⟨d, hdD, hu_or, _⟩ := efficientDom_exists_center heff u
+            have hd_notC : d ∉ C := fun hdC => by
+              rcases hu_or with rfl | hdu
+              · exact huC hdC
+              · exact huC (hdC.trans hdu.reachable)
+            left
+            rcases hu_or with rfl | hdu
+            · exact Or.inl (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hdD, hd_notC⟩))
+            · exact Or.inr ⟨d, Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hdD, hd_notC⟩), hdu⟩
+      refine (isMinIndepVEDom_iff_privNbrs hIndVE).mpr ?_
+      intro d hd
+      rcases Finset.mem_union.mp hd with hdS | hdO
+      · rcases Finset.mem_map.mp hdS with ⟨u, huS, rfl⟩
+        obtain ⟨p, hp⟩ := (isMinIndepVEDom_iff_privNbrs hS.1).mp hS u huS
+        simp only [privNbrs, Finset.mem_filter, SimpleGraph.mem_neighborFinset] at hp
+        obtain ⟨hup, hpS, hp_no⟩ := hp
+        refine ⟨p.1, ?_⟩
+        simp only [privNbrs, Finset.mem_filter, SimpleGraph.mem_neighborFinset]
+        refine ⟨hup, ?_, ?_⟩
+        · intro hp_in
+          rcases Finset.mem_union.mp hp_in with hpSm | hpO
+          · rcases Finset.mem_map.mp hpSm with ⟨q, hqS, hqp⟩
+            exact hpS (Subtype.ext hqp.symm ▸ hqS)
+          · exact (Finset.mem_filter.mp hpO).2 p.2
+        · intro q hq hqp
+          have hqu : q ≠ u.1 := (Finset.mem_erase.mp hq).1
+          rcases Finset.mem_union.mp (Finset.mem_erase.mp hq).2 with hqSm | hqO
+          · rcases Finset.mem_map.mp hqSm with ⟨q', hq'S, rfl⟩
+            exact hp_no q' (Finset.mem_erase.mpr ⟨fun h => hqu (congrArg Subtype.val h), hq'S⟩) hqp
+          · exact hno_cross p.2 (Finset.mem_filter.mp hqO).2 hqp.symm
+      · have hdD : d ∈ D := (Finset.mem_filter.mp hdO).1
+        have hd_notC : d ∉ C := (Finset.mem_filter.mp hdO).2
+        have hpos : 0 < (G.neighborFinset d).card := by
+          rw [SimpleGraph.card_neighborFinset_eq_degree]; have := hdeg d; omega
+        obtain ⟨p, hpm⟩ := Finset.card_pos.mp hpos
+        have hdp : G.Adj d p := (SimpleGraph.mem_neighborFinset G _ _).mp hpm
+        have hp_notC : p ∉ C := fun hpC => hd_notC (hpC.trans hdp.symm.reachable)
+        refine ⟨p, ?_⟩
+        simp only [privNbrs, Finset.mem_filter, SimpleGraph.mem_neighborFinset]
+        refine ⟨hdp, ?_, ?_⟩
+        · intro hp_in
+          rcases Finset.mem_union.mp hp_in with hpSm | hpO
+          · rcases Finset.mem_map.mp hpSm with ⟨q, _, hqp⟩
+            exact hp_notC (hqp ▸ q.2)
+          · exact heff.1 d hdD p (Finset.mem_filter.mp hpO).1 hdp
+        · intro q hq hqp
+          have hqd : q ≠ d := (Finset.mem_erase.mp hq).1
+          rcases Finset.mem_union.mp (Finset.mem_erase.mp hq).2 with hqSm | hqO
+          · rcases Finset.mem_map.mp hqSm with ⟨q', _, rfl⟩
+            exact hno_cross q'.2 hp_notC hqp
+          · exact efficientDom_closed_disjoint heff hdD (Finset.mem_filter.mp hqO).1 hqd.symm
+              (Or.inr hdp) (Or.inr hqp) rfl
+    have heq_card := hwvc _ _ (hext hS₁) (hext hS₂)
+    have hdisj : ∀ S : Finset C, Disjoint (S.map ⟨Subtype.val, Subtype.val_injective⟩) Dout := by
+      intro S; rw [Finset.disjoint_left]; intro x hx1 hx2
+      rcases Finset.mem_map.mp hx1 with ⟨u, _, rfl⟩
+      exact (Finset.mem_filter.mp hx2).2 u.2
+    rw [Finset.card_union_of_disjoint (hdisj S₁), Finset.card_union_of_disjoint (hdisj S₂),
+      Finset.card_map, Finset.card_map] at heq_card
+    omega
+  exact @no_connected_girth_7_efficient_dom C _ _ H _ hC_ne hH_conn hH_girth hH_deg hH_wvc DC hDC_eff
+
+end NoEfficientDomGirthSeven
 
 end WellVECovered
