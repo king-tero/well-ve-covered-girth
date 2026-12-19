@@ -1,5 +1,10 @@
 # Well-ve-Covered Graphs: Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets at Girth Seven
 
+[![Verify Proofs and Benchmarks](https://github.com/king-tero/well-ve-covered-girth/actions/workflows/verify.yml/badge.svg)](https://github.com/king-tero/well-ve-covered-girth/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25372806.svg)](https://doi.org/10.5281/zenodo.25372806)
+
+**Published Paper:** [AIRR.SCIENCE (`ARR-2026-4YAY2GZP9785AV4B`, v1)](https://airr.science/papers/ARR-2026-4YAY2GZP9785AV4B/) · **DOI:** [`10.5281/zenodo.25372806`](https://doi.org/10.5281/zenodo.25372806) · **ARK:** `ark:/77985/a1arr20264yay2gzp9785av4b.v1`
+
 Companion manuscript, **first-principles Lean 4.34.1 + Mathlib formalization**, and standalone benchmark verification suite for:
 
 > **Bernardo Quintero** (Independent Research), *"Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets at Girth Seven for Well-ve-Covered Graphs"* (December 2026), resolving Conjecture 5.5 (`conj:no-girth-eight`) and completely eliminating the efficiently dominable regime of Conjecture 5.6 (`conj:no-girth-seven`) of Y. Büyükçolak and K. Kuenzel, *"Girth Bounds for Well-ve-Covered Graphs"* ([arXiv:2612.08962v1](https://arxiv.org/abs/2612.08962)).
@@ -42,6 +47,21 @@ Every file builds with `autoImplicit = false`, `warningAsError = true`, **0 erro
 ### 2. Standalone Benchmark & Hygiene Verifier
 ```bash
 python3 -O verify_examples.py
+```
+
+## Citation
+
+```bibtex
+@article{quintero2026wellvecovered,
+  author  = {Bernardo Quintero},
+  title   = {Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets at Girth Seven for Well-ve-Covered Graphs},
+  journal = {AIRR.SCIENCE},
+  year    = {2026},
+  month   = dec,
+  note    = {AIRR ID: ARR-2026-4YAY2GZP9785AV4B (v1); ARK: ark:/77985/a1arr20264yay2gzp9785av4b.v1},
+  doi     = {10.5281/zenodo.25372806},
+  url     = {https://airr.science/papers/ARR-2026-4YAY2GZP9785AV4B/}
+}
 ```
 
 ## AI-Assistance Disclosure
