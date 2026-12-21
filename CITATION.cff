@@ -6,8 +6,10 @@ authors:
   - family-names: "Quintero"
     given-names: "Bernardo"
     affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0001-4667-150X"
 repository-code: "https://github.com/king-tero/well-ve-covered-girth"
 url: "https://airr.science/papers/ARR-2026-4YAY2GZP9785AV4B/"
+doi: "10.5281/zenodo.25372806"
 license: "MIT"
 date-released: "2026-12-17"
 preferred-citation:
@@ -16,6 +18,7 @@ preferred-citation:
     - family-names: "Quintero"
       given-names: "Bernardo"
       affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0009-0001-4667-150X"
   title: "Resolution of the Girth-Eight Conjecture and Nonexistence of Efficient Dominating Sets at Girth Seven for Well-ve-Covered Graphs"
   journal: "AIRR.SCIENCE"
   year: 2026
@@ -29,3 +32,6 @@ preferred-citation:
     - type: other
       value: "ark:/77985/a1arr20264yay2gzp9785av4b.v1"
       description: "AIRR.SCIENCE ARK identifier"
+    - type: other
+      value: "certxiv:2612.00157"
+      description: "certXiv publication (https://certxiv.org/abs/certxiv:2612.00157)"

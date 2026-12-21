@@ -3,7 +3,8 @@
 [![Verify Proofs and Benchmarks](https://github.com/king-tero/well-ve-covered-girth/actions/workflows/verify.yml/badge.svg)](https://github.com/king-tero/well-ve-covered-girth/actions/workflows/verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25372806.svg)](https://doi.org/10.5281/zenodo.25372806)
 
-**Published Paper:** [AIRR.SCIENCE (`ARR-2026-4YAY2GZP9785AV4B`, v1)](https://airr.science/papers/ARR-2026-4YAY2GZP9785AV4B/) · **DOI:** [`10.5281/zenodo.25372806`](https://doi.org/10.5281/zenodo.25372806) · **ARK:** `ark:/77985/a1arr20264yay2gzp9785av4b.v1`
+**Published Paper:** [AIRR.SCIENCE (`ARR-2026-4YAY2GZP9785AV4B`, v1)](https://airr.science/papers/ARR-2026-4YAY2GZP9785AV4B/) · **DOI:** [`10.5281/zenodo.25372806`](https://doi.org/10.5281/zenodo.25372806) · **ARK:** `ark:/77985/a1arr20264yay2gzp9785av4b.v1` · **certXiv:** [certxiv:2612.00157](https://certxiv.org/abs/certxiv:2612.00157)  
+**Author:** Bernardo Quintero (Independent Research · [ORCID: 0009-0001-4667-150X](https://orcid.org/0009-0001-4667-150X))
 
 Companion manuscript, **first-principles Lean 4.34.1 + Mathlib formalization**, and standalone benchmark verification suite for:
 
